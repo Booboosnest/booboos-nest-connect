@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Booboo's Nest Connect</title>
+<style>
+:root{--navy:#12345a;--blue:#1769aa;--red:#c93445;--bg:#f3f6fa;--ink:#1d2939;--muted:#667085;--line:#e4eaf1}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}header{background:var(--navy);color:#fff;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header h1{margin:0;font-size:23px}header p{margin:5px 0 0;color:#d9e8f7;font-size:13px}.tag{font-size:12px;border:1px solid #ffffff55;border-radius:20px;padding:8px 12px}nav{display:flex;gap:7px;flex-wrap:wrap;padding:13px 5%;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}nav button,.btn{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:#fff;cursor:pointer;font-weight:600}nav button{background:#edf3f9;color:var(--navy)}nav button.active{background:var(--navy);color:#fff}main{max-width:1150px;margin:24px auto;padding:0 18px}.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px #152b4408}h2,h3{color:var(--navy);margin-top:0}.muted{color:var(--muted);font-size:13px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cfd8e3;border-radius:8px;background:#fff;font:inherit}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:190px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.stat{background:#f5f8fc;border-radius:10px;padding:14px}.stat strong{display:block;font-size:25px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}.notice{padding:12px;border-radius:9px;background:#fff8e8;border:1px solid #f3d58a;color:#75520b;font-size:13px}.success{padding:12px;border-radius:9px;background:#eaf7ef;border:1px solid #b7e0c5;color:#176b3c;font-size:13px}.danger{background:#fff0f0;color:#9f2525}.secondary{background:#eaf0f6;color:var(--navy)}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{background:#f7f9fc;color:var(--navy)}.scroll{overflow-x:auto}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f6ee;color:#187344;font-size:11px;font-weight:bold}#camera{width:100%;max-width:450px;min-height:160px;background:#101820;border-radius:10px;display:block;margin:12px auto}#qrRef{font-size:22px;letter-spacing:2px;text-align:center;padding:16px;background:#f5f8fc;border:1px dashed #9eb4ca;border-radius:10px;color:var(--navy)}.log{padding:12px;border-bottom:1px solid var(--line);font-size:13px}.log small{display:block;color:var(--muted);margin-top:4px}.hidden{display:none!important}footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}@media(max-width:600px){header{padding:18px}nav{position:static}main{margin:14px auto}table{font-size:12px}}
+
+#authGate{position:fixed;inset:0;z-index:1000;background:rgba(18,52,90,.96);display:flex;align-items:center;justify-content:center;padding:20px}#authGate .auth-card{width:min(440px,100%);background:#fff;border-radius:16px;padding:26px;box-shadow:0 18px 60px #0004}#authGate h2{margin-bottom:6px}#authGate .auth-status{font-size:13px;line-height:1.5;margin-top:12px;color:#475467}#authGate button{margin-top:16px}#authBanner{display:none;background:#eaf7ef;border-bottom:1px solid #b7e0c5;color:#176b3c;padding:9px 5%;font-size:12px}body.auth-locked>header,body.auth-locked>nav,body.auth-locked>main,body.auth-locked>footer{display:none!important}#parentPortal{display:none;max-width:900px;margin:28px auto;padding:0 18px}body.parent-mode>header,body.parent-mode>nav,body.parent-mode>main,body.parent-mode>footer{display:none!important}body.parent-mode #parentPortal{display:block}.auth-link{background:none;border:0;color:#1769aa;text-decoration:underline;cursor:pointer;padding:10px 0;font:inherit}.auth-panel{margin-top:14px;padding-top:12px;border-top:1px solid #e4eaf1}
+</style></head><body class="auth-locked">
+<div id="authGate"><div class="auth-card"><h2>BOOBOO'S NEST CONNECT</h2><p class="muted">School administrator or parent/guardian sign-in</p><form id="authLoginForm"><label>Email address</label><input id="authEmail" type="email" autocomplete="username" required><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" required><button class="btn" type="submit" style="width:100%">Sign in</button></form><button type="button" class="auth-link" id="forgotPasswordButton">Forgot password?</button><section id="resetPasswordPanel" class="auth-panel" style="display:none"><h3>Reset your password</h3><p class="muted">Enter and confirm your new password.</p><form id="resetPasswordForm"><label>New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required><label>Confirm new password</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required><button class="btn" type="submit" style="width:100%">Save new password</button></form><button type="button" class="auth-link" id="backToLoginButton">Back to sign in</button></section><div id="authStatus" class="auth-status">Use the account issued to you by the school. Parents can view only their linked children.</div></div></div>
+<section id="parentPortal" aria-live="polite"><div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Parent / Guardian Portal</h2><p class="muted">Secure, read-only view of children linked to your approved parent account.</p></div><button class="btn secondary" id="parentLogout" type="button">Log out</button></div><div id="parentPortalStatus" class="notice">Loading your linked child records…</div><div id="parentPortalContent"></div></div></section>
+<div id="authBanner"></div>
+<header><div><h1>BOOBOO'S NEST CONNECT</h1><p>Every Arrival. Every Journey. Every Child. Connected.</p></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="tag">Unified School Management Prototype</div><button class="btn" id="logoutButton" type="button" style="background:#fff;color:var(--navy);border:1px solid #ffffff88">Log out</button></div></header>
+<nav>
+<button class="active" data-tab="overview">Overview</button><button data-tab="students">Students</button><button data-tab="parents">Parents</button><button data-tab="parentdash">Parent Dashboard</button><button data-tab="attendance">Attendance & QR</button><button data-tab="transport">Transport</button><button data-tab="fees">Fees</button><button data-tab="staff">Staff</button><button data-tab="academic">Academic</button><button data-tab="communication">Communication Centre</button><button data-tab="calendar">School Calendar</button><button data-tab="childcare">Child Care Records</button><button data-tab="reports">Reports & Analytics</button><button data-tab="alerts">Notifications</button>
+</nav><main>
+<section id="overview" class="panel active"><div class="card"><h2>School Dashboard</h2><p class="muted">Student, Parent / Guardian, Attendance, Transport, Fees and Staff records connect to the school's Supabase database. External notification delivery still requires a messaging provider and secure backend.</p><div class="stats"><div class="stat"><strong id="nStudents">0</strong><span>Registered students</span></div><div class="stat"><strong id="nParents">0</strong><span>Parent / guardian records</span></div><div class="stat"><strong id="nPresent">0</strong><span>Currently at school</span></div><div class="stat"><strong id="nPending">0</strong><span>Safe-arrival pending</span></div><div class="stat"><strong id="nConfirmed">0</strong><span>Safe arrival confirmed</span></div></div></div><div class="card"><h3>Central Database Integration</h3><div id="centralDbStatus" class="notice" role="status">Waiting for secure school sign-in…</div><p class="muted">This check confirms that each school module uses the same Supabase client and the same signed-in school scope. A module is counted as connected only after its register loads successfully.</p><div class="scroll"><table><thead><tr><th>Module</th><th>Database connection</th><th>School scope</th></tr></thead><tbody id="centralDbTable"><tr><td colspan="3">Sign in to check module connections.</td></tr></tbody></table></div></div><div class="card"><h3>One connected workflow</h3><ol class="muted"><li>Register a student once and assign a unique student ID.</li><li>Register and approve their parent/guardian, then link them to that student.</li><li>Record arrival or departure in Attendance & QR.</li><li>The same attendance record updates the parent dashboard and notification log.</li><li>The linked parent confirms safe arrival after the child reaches home.</li></ol><div class="notice">Student, parent, attendance, transport, fees and staff records are connected to Supabase. Parent notification delivery remains simulated. Use fictional data until every workflow and security rule has been fully tested.</div></div></section>
+<section id="students" class="panel"><div class="card"><h2>Student Registration</h2><div id="studentCloudStatus" class="notice" style="margin-bottom:12px">Waiting for secure school database connection…</div><form id="studentForm"><div class="grid"><div><label>Full name</label><input id="stName" required></div><div><label>Date of birth</label><input id="stDob" type="date"></div><div><label>Gender</label><select id="stGender"><option value="">Select</option><option>Female</option><option>Male</option><option>Prefer not to say</option></select></div><div><label>Class</label><select id="stClass"><option>Daycare</option><option>KG1</option><option>KG2</option><option>KG3</option><option>Year 1</option></select></div><div><label>Admission date</label><input id="stAdmission" type="date"></div></div><button class="btn" style="margin-top:15px">Register Student</button></form></div><div class="card"><h3>Student Register & QR IDs</h3><div class="scroll"><table><thead><tr><th>Student</th><th>Class</th><th>Student ID / QR reference</th><th>Linked parents</th></tr></thead><tbody id="studentTable"></tbody></table></div><p class="muted">QR references are generated and can be entered manually. Camera scanning is available on supported browsers after printable QR codes are added in a later integration.</p></div></section>
+<section id="parents" class="panel"><div class="card"><h2>Parent / Guardian Registration</h2><div id="parentCloudStatus" class="notice" style="margin-bottom:12px">Waiting for secure school database connection…</div><form id="parentForm"><div class="grid"><div><label>Parent / guardian full name</label><input id="paName" required></div><div><label>Phone number</label><input id="paPhone" required placeholder="+256..."></div><div><label>Email (optional)</label><input id="paEmail" type="email"></div><div><label>Relationship to child</label><select id="paRelation"><option>Mother</option><option>Father</option><option>Guardian</option><option>Other authorised caregiver</option></select></div><div><label>Link to student</label><select id="paStudent" required></select></div><div><label>Approval status</label><select id="paStatus"><option>Pending school verification</option><option>Approved</option></select></div></div><button class="btn" style="margin-top:15px">Save Parent / Link Student</button></form></div><div class="card"><h3>Parent / Guardian Directory</h3><div class="scroll"><table><thead><tr><th>Parent</th><th>Phone</th><th>Relationship</th><th>Child</th><th>Approval</th><th>Action</th></tr></thead><tbody id="parentTable"></tbody></table></div></div></section>
+<section id="parentdash" class="panel"><div class="card"><h2>Parent Dashboard Preview</h2><p class="muted">Select an approved demo parent. The dashboard displays only the child linked to that parent in this prototype.</p><label>Select approved parent</label><select id="dashParent"></select><div id="dashContent" class="muted" style="margin-top:14px">Register and approve a parent first.</div></div></section>
+<section id="attendance" class="panel"><div class="card"><h2>Attendance & QR Check-in / Check-out</h2><div id="attendanceCloudStatus" class="notice" style="margin-bottom:12px">Attendance is not connected to Supabase yet.</div><div class="grid"><div><label>Action</label><select id="attAction"><option value="in">School arrival / check-in</option><option value="out">School departure / check-out</option></select></div><div><label>Staff member</label><input id="attStaff" placeholder="Staff name"></div></div><label>Student QR reference / ID</label><div class="row"><div><input id="attCode" placeholder="BN-1234567"></div><button class="btn" id="recordAttendance">Record Action</button></div><div id="departureBox" class="hidden"><label>Collected by / receiving adult</label><input id="attCollector" placeholder="Authorised adult name"><label>Collection method</label><select id="attMethod"><option>Parent / authorised adult</option><option>School transport</option></select></div><div id="attMessage" class="muted" style="margin-top:12px"></div></div><div class="card"><h3>Camera QR Scanner (supported browsers)</h3><video id="camera" playsinline muted></video><div class="row"><button class="btn" id="startCamera">Start camera</button><button class="btn secondary" id="stopCamera">Stop camera</button></div><p class="muted">If camera scanning is unavailable, use the manual student ID field above.</p></div><div class="card"><h3>Today's Attendance</h3><div class="scroll"><table><thead><tr><th>Student</th><th>Class</th><th>Arrival</th><th>Departure</th><th>Collected by</th><th>Home status</th></tr></thead><tbody id="attendanceTable"></tbody></table></div></div></section>
+
+<section id="transport" class="panel">
+ <div class="card"><h2>Transport Management</h2><div id="transportCloudStatus" class="notice" style="margin-bottom:12px">Transport is waiting for a secure Supabase connection.</div><p class="muted">Manage school vehicles and drivers, create journeys, assign registered students through boarding records, and record handover to an authorised receiving adult. Transport records are saved in the school Supabase database.</p><div class="notice">Safety rule: boarding the vehicle or leaving school does not mean a child has been handed over. Record the receiving adult and confirm the handover separately.</div></div>
+ <div class="card"><h3>Register vehicle & driver</h3><form id="transportSetup"><div class="grid"><div><label>Vehicle name / number</label><input id="trVehicle" required placeholder="e.g. School Van 01"></div><div><label>Registration number</label><input id="trPlate" required placeholder="e.g. UXX 123X"></div><div><label>Driver full name</label><input id="trDriver" required></div><div><label>Driver phone</label><input id="trPhone" placeholder="+256..."></div><div><label>Route / area</label><input id="trRoute" required placeholder="e.g. Najjera route"></div></div><button class="btn" style="margin-top:14px">Save Vehicle & Driver</button></form></div>
+ <div class="card"><h3>Create transport journey</h3><form id="tripForm"><div class="grid"><div><label>Vehicle / route</label><select id="tripVehicle" required></select></div><div><label>Journey</label><select id="tripDirection"><option>Morning pickup to school</option><option>Afternoon drop-off from school</option></select></div><div><label>Date</label><input id="tripDate" type="date" required></div></div><button class="btn" style="margin-top:14px">Create Journey</button></form></div>
+ <div class="card"><h3>Record child boarding / handover</h3><div class="grid"><div><label>Journey</label><select id="tripSelect"></select></div><div><label>Student</label><select id="tripStudent"></select></div><div><label>Action</label><select id="tripAction"><option value="board">Record boarded vehicle</option><option value="handover">Record handed over to adult</option></select></div><div><label>Receiving adult name (for handover)</label><input id="tripReceiver" placeholder="Authorised adult name"></div></div><button class="btn" id="tripRecord" style="margin-top:14px">Save Transport Event</button><div id="tripMessage" class="muted" style="margin-top:12px"></div></div>
+ <div class="card"><h3>Transport journeys & child status</h3><div class="scroll"><table><thead><tr><th>Date / Journey</th><th>Vehicle / Route</th><th>Driver</th><th>Child</th><th>Boarded</th><th>Handover</th><th>Status</th></tr></thead><tbody id="transportTable"></tbody></table></div></div>
+</section>
+
+<section id="fees" class="panel">
+ <div class="card"><h2>Fees Management</h2><p class="muted">Create student-linked invoices, record payments and track outstanding balances.</p><div id="feeCloudStatus" class="notice" role="status">Fees are connecting to the school database after administrator sign-in. Fee entry is disabled until the cloud register loads.</div></div>
+ <div class="card"><h3>Create fee invoice</h3><form id="feeInvoiceForm"><div class="grid">
+ <div><label>Student</label><select id="feeStudent" required></select></div>
+ <div><label>Fee description</label><input id="feeDescription" required placeholder="e.g. Term 1 tuition"></div>
+ <div><label>Academic period</label><input id="feePeriod" required placeholder="e.g. 2027 Term 1"></div>
+ <div><label>Amount due (UGX)</label><input id="feeAmount" type="number" min="1" step="1" required></div>
+ <div><label>Due date</label><input id="feeDueDate" type="date"></div></div><button class="btn" style="margin-top:14px">Create Invoice</button></form></div>
+ <div class="card"><h3>Record payment</h3><form id="feePaymentForm"><div class="grid">
+ <div><label>Invoice</label><select id="feeInvoiceSelect" required></select></div>
+ <div><label>Amount received (UGX)</label><input id="feePaidAmount" type="number" min="1" step="1" required></div>
+ <div><label>Payment date</label><input id="feePaymentDate" type="date" required></div>
+ <div><label>Payment method</label><select id="feeMethod"><option>Cash</option><option>Bank transfer</option><option>Mobile money</option><option>Card</option><option>Other</option></select></div>
+ <div><label>Transaction / receipt reference</label><input id="feeReference" placeholder="Optional reference"></div></div><button class="btn" style="margin-top:14px">Save Payment</button></form><div id="feeMessage" class="muted" style="margin-top:12px" aria-live="polite"></div></div>
+ <div class="card"><h3>Fee summary</h3><div class="stats"><div class="stat"><strong id="feeTotalBilled">UGX 0</strong><span>Total invoiced</span></div><div class="stat"><strong id="feeTotalPaid">UGX 0</strong><span>Total collected</span></div><div class="stat"><strong id="feeTotalBalance">UGX 0</strong><span>Outstanding balance</span></div></div></div>
+ <div class="card"><h3>Invoices & balances</h3><div class="scroll"><table><thead><tr><th>Invoice</th><th>Student</th><th>Description / Period</th><th>Due</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody id="feeInvoiceTable"></tbody></table></div></div>
+ <div class="card"><h3>Payment history</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Student</th><th>Invoice</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead><tbody id="feePaymentTable"></tbody></table></div></div>
+</section>
+
+<section id="staff" class="panel">
+ <div class="card"><h2>Staff Management</h2><div id="staffCloudStatus" class="notice" style="margin-bottom:12px">Staff records are waiting for the secure school database connection.</div><p class="muted">Register and manage school employees, including teachers, administrators, office staff, caregivers and drivers. Driver records created in Transport Management also appear here.</p>
+ <form id="staffForm"><input id="staffRecordId" type="hidden"><div class="grid"><div><label>Staff full name</label><input id="staffName" required></div><div><label>Job title / position</label><input id="staffJobTitle" required placeholder="e.g. Class Teacher"></div><div><label>Phone number</label><input id="staffPhone" placeholder="+256..."></div><div><label>Email address</label><input id="staffEmail" type="email" placeholder="name@example.com"></div></div><div class="row" style="margin-top:14px"><button class="btn" id="staffSaveButton" type="submit" disabled>Save Staff Member</button><button class="btn secondary" id="staffCancelButton" type="button" style="display:none">Cancel Edit</button></div><p class="muted" id="staffFormMessage" aria-live="polite"></p></form></div>
+ <div class="card"><h3>Staff Directory</h3><div class="scroll"><table><thead><tr><th>Full name</th><th>Position</th><th>Phone</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody id="staffTable"><tr><td colspan="6">Connect to the school database to load staff records.</td></tr></tbody></table></div></div>
+</section>
+
+<section id="academic" class="panel">
+ <div class="card"><h2>Academic Management</h2><div id="academicCloudStatus" class="notice" style="margin-bottom:12px">Academic records are waiting for the secure school database connection.</div><p class="muted">Set up school classes and subjects, then record assessments and student results. Academic records are stored separately from fee and attendance records.</p></div>
+ <div class="card"><h3>Class Register</h3><form id="academicClassForm"><div class="grid"><div><label>Class / year name</label><input id="acClassName" required placeholder="e.g. KG1"></div><div><label>Academic year</label><input id="acClassYear" required placeholder="e.g. 2027"></div><div><label>Class teacher</label><select id="acClassTeacher"><option value="">Select staff (optional)</option></select></div></div><button class="btn" style="margin-top:14px" disabled>Save Class</button><p id="acClassMessage" class="muted" aria-live="polite"></p></form><div class="scroll"><table><thead><tr><th>Class</th><th>Academic year</th><th>Class teacher</th></tr></thead><tbody id="academicClassTable"><tr><td colspan="3">Connect to Supabase to load classes.</td></tr></tbody></table></div></div>
+ <div class="card"><h3>Subject Register</h3><form id="academicSubjectForm"><div class="grid"><div><label>Class</label><select id="acSubjectClass" required><option value="">Create a class first</option></select></div><div><label>Subject name</label><input id="acSubjectName" required placeholder="e.g. Literacy"></div><div><label>Subject code (optional)</label><input id="acSubjectCode" placeholder="e.g. LIT"></div></div><button class="btn" style="margin-top:14px" disabled>Save Subject</button><p id="acSubjectMessage" class="muted" aria-live="polite"></p></form><div class="scroll"><table><thead><tr><th>Class</th><th>Subject</th><th>Code</th></tr></thead><tbody id="academicSubjectTable"><tr><td colspan="3">No subjects loaded.</td></tr></tbody></table></div></div>
+ <div class="card"><h3>Assessment & Student Results</h3><form id="academicAssessmentForm"><div class="grid"><div><label>Class</label><select id="acAssessClass" required><option value="">Create a class first</option></select></div><div><label>Subject</label><select id="acAssessSubject" required><option value="">Select class first</option></select></div><div><label>Assessment name</label><input id="acAssessName" required placeholder="e.g. Term 1 Test"></div><div><label>Academic period</label><input id="acAssessPeriod" required placeholder="e.g. 2027 Term 1"></div><div><label>Maximum score</label><input id="acAssessMax" type="number" min="1" step="0.5" value="100" required></div><div><label>Assessment date</label><input id="acAssessDate" type="date"></div></div><button class="btn" style="margin-top:14px" disabled>Create Assessment</button><p id="acAssessMessage" class="muted" aria-live="polite"></p></form>
+ <form id="academicResultForm" style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px"><div class="grid"><div><label>Assessment</label><select id="acResultAssessment" required><option value="">Create an assessment first</option></select></div><div><label>Student</label><select id="acResultStudent" required><option value="">Select student</option></select></div><div><label>Score</label><input id="acResultScore" type="number" min="0" step="0.5" required></div><div><label>Teacher comment (optional)</label><input id="acResultComment"></div></div><button class="btn" style="margin-top:14px" disabled>Save Student Result</button><p id="acResultMessage" class="muted" aria-live="polite"></p></form><div class="scroll"><table><thead><tr><th>Period</th><th>Class</th><th>Subject</th><th>Assessment</th><th>Student</th><th>Score</th><th>Comment</th></tr></thead><tbody id="academicResultTable"><tr><td colspan="7">No assessment results loaded.</td></tr></tbody></table></div></div>
+</section>
+<section id="communication" class="panel">
+ <div class="card"><h2>Communication Centre</h2><div id="communicationCloudStatus" class="notice" style="margin-bottom:12px">Waiting for the secure school database connection…</div><p class="muted">Create school announcements and save in-app messages for approved parent/guardian accounts. Each message is stored in the school database and appears in the communication history.</p><div class="notice">This first stage records in-app messages only. It does not send SMS, WhatsApp, email or push notifications. Do not use this screen for emergencies until a delivery provider and secure backend have been connected and tested.</div></div>
+ <div class="card"><h3>Compose a school message</h3><form id="communicationForm" novalidate><div class="grid"><div><label>Recipients</label><select id="commAudience" required><option value="all">All approved parents / guardians</option><option value="class">Parents / guardians of a class</option></select></div><div id="commClassWrap" class="hidden"><label>Class</label><select id="commClass"><option value="">Select class</option></select></div></div><label>Message title</label><input id="commTitle" maxlength="120" required placeholder="e.g. Term opening announcement"><label>Message</label><textarea id="commMessage" rows="5" maxlength="3000" required placeholder="Write your school announcement here…"></textarea><button class="btn" id="commSendButton" type="submit" style="margin-top:14px" disabled>Save message to parent inboxes</button><p id="commMessageStatus" class="muted" aria-live="polite"></p></form></div>
+ <div class="card"><h3>Communication history</h3><p class="muted">Messages saved in the school's Supabase notifications table.</p><div class="scroll"><table><thead><tr><th>Date</th><th>Parent / Guardian</th><th>Student</th><th>Title</th><th>Message</th><th>Status</th></tr></thead><tbody id="communicationHistory"><tr><td colspan="6">Connect to the school database to load messages.</td></tr></tbody></table></div></div>
+</section>
+<section id="calendar" class="panel">
+ <div class="card"><h2>School Calendar</h2><div id="calendarCloudStatus" class="notice" style="margin-bottom:12px">Waiting for the secure school database connection…</div><p class="muted">Plan and manage school terms, holidays, parent meetings, sports days, examinations, trips and special activities. Events are saved to the school's Supabase database.</p></div>
+ <div class="card"><h3 id="calendarFormHeading">Add a school event</h3><form id="calendarEventForm" novalidate><input id="calEventId" type="hidden"><div class="grid"><div><label>Event title</label><input id="calTitle" maxlength="150" required placeholder="e.g. Parent–Teacher Meeting"></div><div><label>Event category</label><select id="calType"><option>School event</option><option>Term dates</option><option>Holiday</option><option>Parent meeting</option><option>Sports day</option><option>Examination / Assessment</option><option>School trip</option><option>Special activity</option></select></div><div><label>Start date</label><input id="calStartDate" type="date" required></div><div><label>End date (optional)</label><input id="calEndDate" type="date"></div><div><label>Start time (optional)</label><input id="calStartTime" type="time"></div><div><label>End time (optional)</label><input id="calEndTime" type="time"></div><div><label>Location (optional)</label><input id="calLocation" maxlength="180" placeholder="e.g. School hall"></div></div><label>Description (optional)</label><textarea id="calDescription" rows="3" maxlength="2000" placeholder="Add useful details for staff and families…"></textarea><div class="row" style="margin-top:14px"><button class="btn" id="calSaveButton" type="submit" disabled>Save event</button><button class="btn secondary" id="calCancelEdit" type="button" hidden>Cancel edit</button></div><p id="calFormMessage" class="muted" aria-live="polite"></p></form></div>
+ <div class="card"><div class="row"><div><h3 style="margin-bottom:4px">School events</h3><p class="muted">Choose a month to filter the event list.</p></div><div><label for="calMonthFilter">Month</label><input id="calMonthFilter" type="month"></div></div><div class="scroll"><table><thead><tr><th>Date</th><th>Event</th><th>Category</th><th>Time</th><th>Location</th><th>Action</th></tr></thead><tbody id="calendarEventTable"><tr><td colspan="6">Connect to Supabase to load school events.</td></tr></tbody></table></div></div>
+</section>
+<section id="childcare" class="panel">
+ <div class="card"><h2>Child Care Records</h2><div id="childCareCloudStatus" class="notice" style="margin-bottom:12px">Waiting for the secure school database connection…</div><p class="muted">Record daily care activities for registered children. Records are restricted to authorised school administrators, staff and teachers.</p>
+ <form id="childCareForm" novalidate><input id="ccRecordId" type="hidden"><div class="grid"><div><label>Child</label><select id="ccStudent" required><option value="">Select a registered child</option></select></div><div><label>Record type</label><select id="ccType" required><option>Meal / Feeding</option><option>Nap / Rest</option><option>Toileting</option><option>Mood / Wellbeing</option><option>Health Observation</option><option>Caregiver Note</option></select></div><div><label>Date</label><input id="ccDate" type="date" required></div><div><label>Time (optional)</label><input id="ccTime" type="time"></div><div><label>Caregiver name</label><input id="ccCaregiver" maxlength="120" placeholder="Staff member recording this"></div></div><label>Details</label><textarea id="ccDetails" rows="4" maxlength="3000" required placeholder="Describe the meal, rest period, observation or care activity…"></textarea><div class="row" style="margin-top:14px"><button class="btn" id="ccSave" type="submit" disabled>Save care record</button><button class="btn secondary" id="ccCancelEdit" type="button" style="display:none">Cancel edit</button></div><p id="ccFormStatus" class="muted" aria-live="polite"></p></form></div>
+ <div class="card"><h3>Daily Care History</h3><div class="grid"><div><label>Filter by child</label><select id="ccFilterStudent"><option value="">All children</option></select></div><div><label>Filter by date</label><input id="ccFilterDate" type="date"></div></div><div class="scroll" style="margin-top:12px"><table><thead><tr><th>Date / Time</th><th>Child</th><th>Record type</th><th>Details</th><th>Caregiver</th><th>Actions</th></tr></thead><tbody id="childCareTable"><tr><td colspan="6">Connect to the school database to load care records.</td></tr></tbody></table></div></div>
+ <div class="notice">Use fictional records while testing. This module records care notes only; it does not diagnose conditions or replace the school's safeguarding, first-aid or emergency procedures.</div>
+</section>
+<section id="reports" class="panel">
+ <div class="card"><h2>Reports & Analytics</h2><div id="reportsCloudStatus" class="notice" role="status">Reports are waiting for the school modules to finish loading from Supabase.</div><p class="muted">Live summaries calculated from the connected school registers. Choose a date range to filter dated activity, then print or export a CSV snapshot.</p>
+ <div class="grid"><div><label>From date</label><input id="reportFrom" type="date"></div><div><label>To date</label><input id="reportTo" type="date"></div></div><div class="row" style="margin-top:14px"><button class="btn" type="button" id="reportRefresh">Refresh reports</button><button class="btn secondary" type="button" id="reportPrint">Print report</button><button class="btn secondary" type="button" id="reportCsv">Export CSV</button></div><p id="reportActionStatus" class="muted" aria-live="polite"></p></div>
+ <div class="card"><h3>School overview</h3><div class="stats"><div class="stat"><strong id="rStudents">0</strong><span>Enrolled students</span></div><div class="stat"><strong id="rParents">0</strong><span>Parent / guardian records</span></div><div class="stat"><strong id="rStaff">0</strong><span>Active staff</span></div><div class="stat"><strong id="rAttendance">0</strong><span>Attendance records in range</span></div><div class="stat"><strong id="rTransport">0</strong><span>Student trip records in range</span></div><div class="stat"><strong id="rCare">0</strong><span>Child-care records in range</span></div></div></div>
+ <div class="card"><h3>Enrolment by class</h3><div class="scroll"><table><thead><tr><th>Class</th><th>Students</th><th>Share of enrolment</th></tr></thead><tbody id="reportClassTable"><tr><td colspan="3">No report data loaded.</td></tr></tbody></table></div></div>
+ <div class="card"><h3>Fees summary</h3><div class="stats"><div class="stat"><strong id="rBilled">UGX 0</strong><span>Total invoiced</span></div><div class="stat"><strong id="rPaid">UGX 0</strong><span>Payments received in range</span></div><div class="stat"><strong id="rBalance">UGX 0</strong><span>Outstanding balance</span></div></div><p class="muted">Outstanding balance is calculated across all invoices; payments received follow the selected date range.</p></div>
+ <div class="card"><h3>Academic performance</h3><div class="stats"><div class="stat"><strong id="rAssessments">0</strong><span>Assessments</span></div><div class="stat"><strong id="rResults">0</strong><span>Results recorded</span></div><div class="stat"><strong id="rAverage">—</strong><span>Average score percentage</span></div></div><div class="scroll" style="margin-top:12px"><table><thead><tr><th>Class</th><th>Subject</th><th>Results</th><th>Average %</th></tr></thead><tbody id="reportAcademicTable"><tr><td colspan="4">No academic results loaded.</td></tr></tbody></table></div></div>
+ <div class="card"><h3>Child-care activity</h3><div class="scroll"><table><thead><tr><th>Record type</th><th>Records in range</th></tr></thead><tbody id="reportCareTable"><tr><td colspan="2">No child-care records loaded.</td></tr></tbody></table></div></div>
+ </section>
+ <section id="alerts" class="panel"><div class="card"><h2>Parent Notification Log</h2><p class="muted">Simulated notifications generated by attendance events and parent confirmations.</p><div id="alertLog"></div><div class="notice">No real SMS, WhatsApp, email, push notification or OTP is sent yet. Those require secure backend services and provider setup.</div></div></section>
+</main><footer>Booboo's Nest International School and Day Care Center · Where Imagination Takes Flight.</footer>
+<script>
+const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString(), clock=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), localISODate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// One shared database object for all four modules in this unified browser prototype.
+let db=JSON.parse(localStorage.getItem('booboos_nest_connect_db')||'{"students":[],"parents":[],"attendance":[],"notifications":[]}');
+db.vehicles=db.vehicles||[];db.trips=db.trips||[];db.feeInvoices=db.feeInvoices||[];db.feePayments=db.feePayments||[];db.staff=db.staff||[];db.academicClasses=db.academicClasses||[];db.academicSubjects=db.academicSubjects||[];db.academicAssessments=db.academicAssessments||[];db.academicResults=db.academicResults||[];
+let camStream=null,detector=null,scanActive=false;
+let studentCloud={enabled:false,client:null,schoolId:null,userId:null,ready:false};
+let parentCloud={enabled:false,client:null,schoolId:null,userId:null,ready:false};
+let attendanceCloud={enabled:false,client:null,schoolId:null,userId:null,ready:false};
+let transportCloud={enabled:false,client:null,schoolId:null,userId:null,ready:false};
+let feeCloud={enabled:false,client:null,schoolId:null,userId:null,ready:false};
+let staffCloud={enabled:false,client:null,schoolId:null,userId:null,ready:false};
+let academicCloud={enabled:false,client:null,schoolId:null,userId:null,ready:false};
+let communicationCloud={enabled:false,client:null,schoolId:null,userId:null,ready:false};
+let communicationMessages=[];
+let childCareCloud={enabled:false,client:null,schoolId:null,userId:null,ready:false};
+let childCareRecords=[];
+let centralDbContext={client:null,schoolId:null,userId:null};
+let calendarCloud={enabled:false,client:null,schoolId:null,userId:null,ready:false};
+let calendarEvents=[];
+window.connectStudentCloud=async(client,schoolId,userId)=>{
+ studentCloud={enabled:true,client,schoolId,userId,ready:false};
+ const status=$('studentCloudStatus');
+ status.textContent='Connecting Student Registration to the secure school database…';
+ try{
+  const {data,error}=await client.from('students').select('id,student_code,full_name,date_of_birth,gender,class_name,admission_date,status').eq('school_id',schoolId).order('created_at',{ascending:true});
+  if(error)throw error;
+  db.students=(data||[]).map(r=>({id:r.student_code,name:r.full_name,dob:r.date_of_birth||'',gender:r.gender||'',className:r.class_name,admission:r.admission_date||'',cloudId:r.id,status:r.status}));
+  studentCloud.ready=true;
+  status.className='success';
+  status.textContent='Connected to Supabase. Student register loaded from the school database ('+db.students.length+' records).';
+  render();
+ }catch(err){
+  studentCloud.ready=false;
+  status.className='notice danger';
+  status.textContent='Student database connection failed: '+(err.message||String(err))+'. Student registration is disabled so records are not saved only on this browser.';
+  $('studentForm').querySelector('button').disabled=true;
+ }
+};
+window.connectParentCloud=async(client,schoolId,userId)=>{
+ parentCloud={enabled:true,client,schoolId,userId,ready:false};
+ const status=$('parentCloudStatus');
+ status.textContent='Connecting Parent / Guardian Registration to the secure school database…';
+ $('parentForm').querySelector('button').disabled=true;
+ try{
+  if(!studentCloud.ready) throw new Error('Student register must connect successfully before parents can be linked.');
+  const [{data:parents,error:parentError},{data:links,error:linkError}]=await Promise.all([
+   client.from('parents').select('id,full_name,phone,email,relationship,verification_status').eq('school_id',schoolId).order('full_name'),
+   client.from('student_parents').select('parent_id,student_id,is_primary').eq('school_id',schoolId)
+  ]);
+  if(parentError) throw parentError;
+  if(linkError) throw linkError;
+  db.parents=(parents||[]).flatMap(p=>{
+   const parentLinks=(links||[]).filter(l=>l.parent_id===p.id);
+   return parentLinks.map(l=>{
+    const student=db.students.find(st=>st.cloudId===l.student_id);
+    if(!student) return null;
+    return {id:p.id,name:p.full_name,phone:p.phone,email:p.email||'',relationship:p.relationship||'',studentId:student.id,cloudStudentId:l.student_id,status:p.verification_status==='approved'?'Approved':p.verification_status==='rejected'?'Rejected':'Pending school verification'};
+   }).filter(Boolean);
+  });
+  parentCloud.ready=true;
+  status.className='success';
+  status.textContent='Connected to Supabase. Parent directory loaded ('+db.parents.length+' linked records).';
+  $('parentForm').querySelector('button').disabled=false;
+  render();
+ }catch(err){
+  parentCloud.ready=false;
+  status.className='notice danger';
+  status.textContent='Parent database connection failed: '+(err.message||String(err))+'. Parent registration is disabled; no parent data will be saved only in this browser.';
+  $('parentForm').querySelector('button').disabled=true;
+ }
+};
+
+window.connectStaffCloud=async(client,schoolId,userId)=>{
+ staffCloud={enabled:true,client,schoolId,userId,ready:false};
+ const status=$('staffCloudStatus'),form=$('staffForm');
+ status.className='notice';status.textContent='Connecting Staff Management to the secure school database…';
+ form.querySelectorAll('input,button').forEach(el=>el.disabled=true);
+ try{
+  const {data,error}=await client.from('staff').select('id,full_name,phone,email,job_title,active').eq('school_id',schoolId).order('full_name',{ascending:true});
+  if(error)throw error;
+  db.staff=(data||[]).map(r=>({id:r.id,name:r.full_name,phone:r.phone||'',email:r.email||'',jobTitle:r.job_title,active:r.active!==false}));
+  staffCloud.ready=true;status.className='success';
+  status.textContent='Connected to Supabase. Staff directory loaded ('+db.staff.length+' records). New staff records and updates will be saved to the school database.';
+  form.querySelectorAll('input,button').forEach(el=>el.disabled=false);
+  render();
+ }catch(err){
+  staffCloud.ready=false;status.className='notice danger';
+  status.textContent='Staff database connection failed: '+(err.message||String(err))+'. Staff changes are disabled and no new staff records will be saved only in this browser.';
+  form.querySelectorAll('input,button').forEach(el=>el.disabled=true);
+ }
+};
+
+function attendanceClock(value){
+ if(!value) return '';
+ const d=new Date(value);
+ return Number.isNaN(d.getTime())?String(value):d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+function attendanceDate(value){
+ if(!value) return '';
+ const parts=String(value).slice(0,10).split('-').map(Number);
+ return parts.length===3?new Date(parts[0],parts[1]-1,parts[2]).toLocaleDateString():String(value);
+}
+window.connectAttendanceCloud=async(client,schoolId,userId)=>{
+ attendanceCloud={enabled:true,client,schoolId,userId,ready:false};
+ const status=$('attendanceCloudStatus');
+ status.className='notice';
+ status.textContent='Connecting Attendance to the secure school database…';
+ $('recordAttendance').disabled=true;
+ try{
+  if(!studentCloud.ready) throw new Error('Student register must connect successfully before attendance can be loaded.');
+  const {data,error}=await client.from('attendance')
+   .select('id,student_id,attendance_date,arrival_at,departure_at,collected_by_name,collection_method,safe_arrival_confirmed_at,recorded_by')
+   .eq('school_id',schoolId).order('attendance_date',{ascending:false});
+  if(error) throw error;
+  db.attendance=(data||[]).map(r=>{
+   const student=db.students.find(st=>st.cloudId===r.student_id);
+   return {
+    id:r.id,cloudId:r.id,studentId:student?.id||'',date:attendanceDate(r.attendance_date),
+    arrival:attendanceClock(r.arrival_at),departure:attendanceClock(r.departure_at),
+    collector:r.collected_by_name||'',method:r.collection_method||'',
+    homeConfirmed:!!r.safe_arrival_confirmed_at,
+    homeConfirmedAt:attendanceClock(r.safe_arrival_confirmed_at)
+   };
+  }).filter(a=>a.studentId);
+  attendanceCloud.ready=true;
+  status.className='success';
+  status.textContent='Connected to Supabase. Attendance records loaded ('+db.attendance.length+' records). New check-ins and check-outs will be saved to the school database.';
+  $('recordAttendance').disabled=false;
+  save();
+ }catch(err){
+  attendanceCloud.ready=false;
+  status.className='notice danger';
+  status.textContent='Attendance database connection failed: '+(err.message||String(err))+'. Attendance recording is disabled so new records are not saved only in this browser.';
+  $('recordAttendance').disabled=true;
+ }
+};
+
+
+window.connectTransportCloud=async(client,schoolId,userId)=>{
+ transportCloud={enabled:true,client,schoolId,userId,ready:false};
+ const status=$('transportCloudStatus');
+ status.className='notice';status.textContent='Connecting Transport Management to the secure school database…';
+ ['transportSetup','tripForm'].forEach(id=>$(id).querySelector('button').disabled=true);
+ $('tripRecord').disabled=true;
+ try{
+  if(!studentCloud.ready) throw new Error('Student register must connect successfully before transport can be loaded.');
+  const [staffRes,vehicleRes,tripRes,childRes]=await Promise.all([
+   client.from('staff').select('id,full_name,phone,job_title,active').eq('school_id',schoolId).order('full_name'),
+   client.from('vehicles').select('id,vehicle_name,registration_number,driver_staff_id,route_name,active').eq('school_id',schoolId).order('vehicle_name'),
+   client.from('transport_trips').select('id,vehicle_id,trip_date,direction,status').eq('school_id',schoolId).order('trip_date',{ascending:false}),
+   client.from('transport_trip_students').select('id,trip_id,student_id,boarded_at,handed_over_at,received_by_name,received_by_phone').eq('school_id',schoolId)
+  ]);
+  for(const r of [staffRes,vehicleRes,tripRes,childRes]) if(r.error) throw r.error;
+  const staff=staffRes.data||[];
+  db.vehicles=(vehicleRes.data||[]).map(v=>{const d=staff.find(x=>x.id===v.driver_staff_id);return {id:v.id,vehicle:v.vehicle_name,plate:v.registration_number,driver:d?.full_name||'—',phone:d?.phone||'',driverStaffId:v.driver_staff_id,route:v.route_name,active:v.active}});
+  db.trips=(tripRes.data||[]).map(t=>({id:t.id,vehicleId:t.vehicle_id,direction:t.direction==='morning_pickup'?'Morning pickup to school':'Afternoon drop-off from school',date:t.trip_date,status:t.status,children:[]}));
+  (childRes.data||[]).forEach(c=>{const trip=db.trips.find(t=>t.id===c.trip_id);const student=db.students.find(st=>st.cloudId===c.student_id);if(!trip||!student)return;trip.children.push({id:c.id,studentId:student.id,cloudStudentId:c.student_id,boarded:attendanceClock(c.boarded_at),boardedAt:c.boarded_at||'',handover:attendanceClock(c.handed_over_at),receiver:c.received_by_name||'',receiverPhone:c.received_by_phone||''})});
+  transportCloud.ready=true;
+  status.className='success';
+  status.textContent='Connected to Supabase. Transport register loaded ('+db.vehicles.length+' vehicles, '+db.trips.length+' journeys, '+db.trips.reduce((n,t)=>n+t.children.length,0)+' student trip records). New vehicle, journey, boarding and handover records will be saved to the school database.';
+  ['transportSetup','tripForm'].forEach(id=>$(id).querySelector('button').disabled=false);
+  $('tripRecord').disabled=false;
+  render();
+ }catch(err){
+  transportCloud.ready=false;status.className='notice danger';
+  status.textContent='Transport database connection failed: '+(err.message||String(err))+'. Transport changes are disabled and will not be saved only in this browser.';
+  ['transportSetup','tripForm'].forEach(id=>$(id).querySelector('button').disabled=true);$('tripRecord').disabled=true;
+ }
+};
+
+
+window.connectFeesCloud=async(client,schoolId,userId)=>{
+ feeCloud={enabled:true,client,schoolId,userId,ready:false};
+ const status=$('feeCloudStatus');
+ status.className='notice';status.textContent='Connecting Fees Management to the secure school database…';
+ $('feeInvoiceForm').querySelector('button').disabled=true;
+ $('feePaymentForm').querySelector('button').disabled=true;
+ try{
+  if(!studentCloud.ready) throw new Error('Student register must connect successfully before fee records can be loaded.');
+  const [invoiceRes,paymentRes]=await Promise.all([
+   client.from('fee_invoices').select('id,invoice_number,student_id,description,academic_period,amount_due,due_date,status,created_at').eq('school_id',schoolId).order('created_at',{ascending:true}),
+   client.from('fee_payments').select('id,invoice_id,amount,payment_date,payment_method,reference,created_at').eq('school_id',schoolId).order('payment_date',{ascending:true})
+  ]);
+  if(invoiceRes.error) throw invoiceRes.error;
+  if(paymentRes.error) throw paymentRes.error;
+  const studentByCloudId=new Map(db.students.map(st=>[st.cloudId,st]));
+  db.feeInvoices=(invoiceRes.data||[]).map(r=>({id:r.id,cloudId:r.id,invoiceNo:r.invoice_number,studentId:studentByCloudId.get(r.student_id)?.id||'',cloudStudentId:r.student_id,description:r.description,period:r.academic_period,amount:Number(r.amount_due),dueDate:r.due_date||'',createdAt:r.created_at,status:r.status})).filter(inv=>inv.studentId);
+  db.feePayments=(paymentRes.data||[]).map(r=>({id:r.id,cloudId:r.id,invoiceId:r.invoice_id,amount:Number(r.amount),date:r.payment_date,method:({cash:'Cash',bank_transfer:'Bank transfer',mobile_money:'Mobile money',card:'Card',other:'Other'})[r.payment_method]||r.payment_method,reference:r.reference||'',createdAt:r.created_at})).filter(pay=>db.feeInvoices.some(inv=>inv.id===pay.invoiceId));
+  feeCloud.ready=true;
+  status.className='success';
+  status.textContent='Connected to Supabase. Fees register loaded ('+db.feeInvoices.length+' invoices, '+db.feePayments.length+' payments). New invoices and payments will be saved to the school database.';
+  $('feeInvoiceForm').querySelector('button').disabled=false;
+  $('feePaymentForm').querySelector('button').disabled=false;
+  render();
+ }catch(err){
+  feeCloud.ready=false;status.className='notice danger';
+  status.textContent='Fees database connection failed: '+(err.message||String(err))+'. Invoice and payment recording is disabled; no new fee records will be saved only in this browser.';
+  $('feeInvoiceForm').querySelector('button').disabled=true;
+  $('feePaymentForm').querySelector('button').disabled=true;
+ }
+};
+
+window.connectAcademicCloud=async(client,schoolId,userId)=>{
+ academicCloud={enabled:true,client,schoolId,userId,ready:false};const status=$('academicCloudStatus');status.className='notice';status.textContent='Connecting Academic Management to the secure school database…';
+ ['academicClassForm','academicSubjectForm','academicAssessmentForm','academicResultForm'].forEach(id=>$(id).querySelector('button').disabled=true);
+ try{
+  const [c,s,a,r]=await Promise.all([
+   client.from('academic_classes').select('id,class_name,academic_year,class_teacher_id').eq('school_id',schoolId).order('class_name'),
+   client.from('academic_subjects').select('id,class_id,subject_name,subject_code').eq('school_id',schoolId).order('subject_name'),
+   client.from('academic_assessments').select('id,class_id,subject_id,assessment_name,academic_period,max_score,assessment_date').eq('school_id',schoolId).order('created_at',{ascending:false}),
+   client.from('academic_results').select('id,assessment_id,student_id,score,teacher_comment').eq('school_id',schoolId)
+  ]);for(const x of [c,s,a,r])if(x.error)throw x.error;
+  db.academicClasses=c.data||[];db.academicSubjects=s.data||[];db.academicAssessments=a.data||[];db.academicResults=r.data||[];
+  academicCloud.ready=true;status.className='success';status.textContent='Connected to Supabase. Academic register loaded ('+db.academicClasses.length+' classes, '+db.academicSubjects.length+' subjects, '+db.academicAssessments.length+' assessments, '+db.academicResults.length+' results).';
+  ['academicClassForm','academicSubjectForm','academicAssessmentForm','academicResultForm'].forEach(id=>$(id).querySelector('button').disabled=false);renderAcademic();
+ }catch(err){academicCloud.ready=false;status.className='notice danger';status.textContent='Academic database connection failed: '+(err.message||String(err))+'. Academic changes are disabled and will not be saved only in this browser.';}
+};
+window.connectCommunicationCloud=async(client,schoolId,userId)=>{
+ communicationCloud={enabled:true,client,schoolId,userId,ready:false};
+ const status=$('communicationCloudStatus'),button=$('commSendButton');
+ status.className='notice';status.textContent='Connecting Communication Centre to the secure school database…';button.disabled=true;
+ try{
+  const {data,error}=await client.from('notifications').select('id,parent_id,student_id,channel,title,message,delivery_status,created_at').eq('school_id',schoolId).order('created_at',{ascending:false}).limit(200);
+  if(error)throw error;
+  communicationMessages=data||[];communicationCloud.ready=true;
+  status.className='success';status.textContent='Connected to Supabase. Communication history loaded ('+communicationMessages.length+' messages).';
+  button.disabled=false;renderCommunication();
+ }catch(err){
+  communicationCloud.ready=false;status.className='notice danger';status.textContent='Communication database connection failed: '+(err.message||String(err))+'. Message sending is disabled; nothing will be saved only in this browser.';
+ }
+};
+function renderCommunication(){
+ const classes=[...new Set(db.students.map(s=>s.className).filter(Boolean))].sort();
+ $('commClass').innerHTML=classes.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')||'<option value="">No registered classes</option>';
+ $('communicationHistory').innerHTML=communicationMessages.length?communicationMessages.map(m=>{const parent=db.parents.find(p=>p.id===m.parent_id),student=db.students.find(st=>st.cloudId===m.student_id);return `<tr><td>${esc(m.created_at?new Date(m.created_at).toLocaleString():'—')}</td><td>${esc(parent?.name||'Parent account')}</td><td>${esc(student?.name||'—')}</td><td>${esc(m.title)}</td><td>${esc(m.message)}</td><td>${esc(m.delivery_status||'queued')}</td></tr>`}).join(''):'<tr><td colspan="6">No messages have been saved yet.</td></tr>';
+}
+$('commAudience').addEventListener('change',()=>{$('commClassWrap').classList.toggle('hidden',$('commAudience').value!=='class')});
+$('communicationForm').onsubmit=async e=>{
+ e.preventDefault();const button=$('commSendButton'),status=$('commMessageStatus');
+ status.className='muted';
+ const title=$('commTitle').value.trim(),message=$('commMessage').value.trim();
+ if(!title||!message){status.className='notice danger';status.textContent='Please enter both a message title and message before saving.';return;}
+ if(!communicationCloud.ready){status.className='notice danger';status.textContent='Communication Centre is not connected. No message was saved. Please refresh and check the connection status.';return;}
+ if(!parentCloud.ready||!studentCloud.ready){status.className='notice danger';status.textContent='Parent and student registers must both be connected before sending. Please check their connection messages.';return;}
+ const audience=$('commAudience').value,klass=$('commClass').value;
+ let recipients=db.parents.filter(p=>p.status==='Approved'&&(audience==='all'||db.students.find(st=>st.id===p.studentId)?.className===klass));
+ const unique=new Map();recipients.forEach(p=>{const student=db.students.find(st=>st.id===p.studentId);if(student?.cloudId)unique.set(p.id+'|'+student.cloudId,{parent_id:p.id,student_id:student.cloudId});});
+ const rows=[...unique.values()].map(r=>({school_id:communicationCloud.schoolId,parent_id:r.parent_id,student_id:r.student_id,channel:'in_app',title,message,delivery_status:'queued'}));
+ if(!rows.length){status.className='notice danger';status.textContent='No approved parent/guardian recipients with a linked student were found. Please register and approve a parent, link them to a student, then try again.';return;}
+ button.disabled=true;button.textContent='Saving messages…';status.className='notice';status.textContent='Saving '+rows.length+' parent message record(s) to Supabase…';
+ try{const {data,error}=await communicationCloud.client.from('notifications').insert(rows).select('id,parent_id,student_id,channel,title,message,delivery_status,created_at');if(error)throw error;communicationMessages=[...(data||[]),...communicationMessages];renderCommunication();e.target.reset();$('commClassWrap').classList.add('hidden');status.className='success';status.textContent='Saved successfully to Supabase for '+(data||[]).length+' approved parent/student link(s). No SMS, WhatsApp or email was sent.';}
+ catch(err){status.className='notice danger';status.textContent='Could not save message to Supabase: '+(err.message||String(err))+'. Please check communication history before retrying.';}
+ finally{button.disabled=false;button.textContent='Save message to parent inboxes';}
+};
+
+window.connectCalendarCloud=async(client,schoolId,userId)=>{
+ calendarCloud={enabled:true,client,schoolId,userId,ready:false};
+ const status=$('calendarCloudStatus'),button=$('calSaveButton');
+ status.className='notice';status.textContent='Connecting School Calendar to the secure school database…';button.disabled=true;
+ try{
+  const {data,error}=await client.from('school_calendar_events').select('id,title,description,event_type,start_date,end_date,start_time,end_time,location,created_by,created_at,updated_at').eq('school_id',schoolId).order('start_date',{ascending:true}).order('start_time',{ascending:true});
+  if(error)throw error;
+  calendarEvents=data||[];calendarCloud.ready=true;status.className='success';status.textContent='Connected to Supabase. School calendar loaded ('+calendarEvents.length+' events). New events and changes will be saved to the school database.';
+  button.disabled=false;renderCalendar();
+ }catch(err){calendarCloud.ready=false;status.className='notice danger';status.textContent='School Calendar database connection failed: '+(err.message||String(err))+'. Event changes are disabled and will not be saved only in this browser.';button.disabled=true;}
+};
+function renderCalendar(){
+ const month=$('calMonthFilter').value;
+ const rows=calendarEvents.filter(ev=>!month||ev.start_date?.startsWith(month));
+ $('calendarEventTable').innerHTML=rows.length?rows.map(ev=>{const date=ev.end_date&&ev.end_date!==ev.start_date?ev.start_date+' – '+ev.end_date:ev.start_date;const time=[ev.start_time,ev.end_time].filter(Boolean).map(t=>t.slice(0,5)).join(' – ')||'—';return `<tr><td>${esc(date||'—')}</td><td><strong>${esc(ev.title)}</strong><br><span class="muted">${esc(ev.description||'')}</span></td><td>${esc(ev.event_type||'School event')}</td><td>${esc(time)}</td><td>${esc(ev.location||'—')}</td><td><button class="btn secondary" type="button" data-cal-edit="${esc(ev.id)}">Edit</button> <button class="btn danger" type="button" data-cal-delete="${esc(ev.id)}">Delete</button></td></tr>`}).join(''):'<tr><td colspan="6">'+(calendarCloud.ready?'No events found for this month. Add an event above.':'Connect to Supabase to load school events.')+'</td></tr>';
+ $('calendarEventTable').querySelectorAll('[data-cal-edit]').forEach(b=>b.onclick=()=>editCalendarEvent(b.dataset.calEdit));
+ $('calendarEventTable').querySelectorAll('[data-cal-delete]').forEach(b=>b.onclick=()=>deleteCalendarEvent(b.dataset.calDelete));
+}
+function resetCalendarForm(){ $('calendarEventForm').reset();$('calEventId').value='';$('calendarFormHeading').textContent='Add a school event';$('calSaveButton').textContent='Save event';$('calCancelEdit').hidden=true;$('calFormMessage').textContent=''; }
+function editCalendarEvent(id){const ev=calendarEvents.find(x=>x.id===id);if(!ev)return;$('calEventId').value=ev.id;$('calTitle').value=ev.title||'';$('calType').value=ev.event_type||'School event';$('calStartDate').value=ev.start_date||'';$('calEndDate').value=ev.end_date||'';$('calStartTime').value=ev.start_time?.slice(0,5)||'';$('calEndTime').value=ev.end_time?.slice(0,5)||'';$('calLocation').value=ev.location||'';$('calDescription').value=ev.description||'';$('calendarFormHeading').textContent='Edit school event';$('calSaveButton').textContent='Update event';$('calCancelEdit').hidden=false;$('calFormMessage').textContent='Editing selected event.';$('calTitle').focus(); }
+async function deleteCalendarEvent(id){if(!calendarCloud.ready)return;if(!confirm('Delete this school calendar event? This cannot be undone.'))return;const status=$('calFormMessage');try{const {error}=await calendarCloud.client.from('school_calendar_events').delete().eq('id',id).eq('school_id',calendarCloud.schoolId);if(error)throw error;calendarEvents=calendarEvents.filter(x=>x.id!==id);renderCalendar();status.className='success';status.textContent='Event deleted from Supabase.';}catch(err){status.className='notice danger';status.textContent='Could not delete event: '+(err.message||String(err));}}
+$('calendarEventForm').onsubmit=async e=>{e.preventDefault();const button=$('calSaveButton'),status=$('calFormMessage');if(!calendarCloud.ready){status.className='notice danger';status.textContent='School Calendar is not connected. No event was saved.';return;}const title=$('calTitle').value.trim(),start=$('calStartDate').value,end=$('calEndDate').value||null,startTime=$('calStartTime').value||null,endTime=$('calEndTime').value||null;if(!title||!start){status.className='notice danger';status.textContent='Enter an event title and start date.';return;}if(end&&end<start){status.className='notice danger';status.textContent='The end date cannot be earlier than the start date.';return;}if(endTime&&startTime&&(!end||end===start)&&endTime<startTime){status.className='notice danger';status.textContent='The end time cannot be earlier than the start time for a same-day event.';return;}const id=$('calEventId').value;const payload={school_id:calendarCloud.schoolId,title,description:$('calDescription').value.trim()||null,event_type:$('calType').value,start_date:start,end_date:end,start_time:startTime,end_time:endTime,location:$('calLocation').value.trim()||null,updated_at:new Date().toISOString()};button.disabled=true;button.textContent=id?'Updating…':'Saving…';status.className='notice';status.textContent='Saving event to Supabase…';try{let result;if(id)result=await calendarCloud.client.from('school_calendar_events').update(payload).eq('id',id).eq('school_id',calendarCloud.schoolId).select('id,title,description,event_type,start_date,end_date,start_time,end_time,location,created_by,created_at,updated_at').single();else result=await calendarCloud.client.from('school_calendar_events').insert({...payload,created_by:calendarCloud.userId}).select('id,title,description,event_type,start_date,end_date,start_time,end_time,location,created_by,created_at,updated_at').single();if(result.error)throw result.error;if(id)calendarEvents=calendarEvents.map(x=>x.id===id?result.data:x);else calendarEvents.push(result.data);calendarEvents.sort((a,b)=>(a.start_date||'').localeCompare(b.start_date||''));resetCalendarForm();renderCalendar();status.className='success';status.textContent=id?'Event updated successfully in Supabase.':'Event saved successfully to Supabase.';}catch(err){status.className='notice danger';status.textContent='Could not save event to Supabase: '+(err.message||String(err))+'. Please check the event list before retrying.';}finally{button.disabled=!calendarCloud.ready;button.textContent=$('calEventId').value?'Update event':'Save event';}};
+$('calCancelEdit').onclick=resetCalendarForm;
+$('calMonthFilter').value=new Date().toISOString().slice(0,7);
+$('calMonthFilter').addEventListener('change',renderCalendar);
+
+
+window.connectChildCareCloud=async(client,schoolId,userId)=>{
+ childCareCloud={enabled:true,client,schoolId,userId,ready:false};
+ const status=$('childCareCloudStatus'),button=$('ccSave');button.disabled=true;
+ status.className='notice';status.textContent='Connecting Child Care Records to the secure school database…';
+ try{
+  const {data,error}=await client.from('child_care_records').select('id,student_id,record_type,record_date,record_time,details,caregiver_name,created_at').eq('school_id',schoolId).order('record_date',{ascending:false}).order('record_time',{ascending:false}).limit(500);
+  if(error)throw error;
+  childCareRecords=data||[];childCareCloud.ready=true;status.className='success';status.textContent='Connected to Supabase. Child Care Records loaded ('+childCareRecords.length+' records).';
+  button.disabled=false;renderChildCare();
+ }catch(err){childCareCloud.ready=false;status.className='notice danger';status.textContent='Child Care database connection failed: '+(err.message||String(err))+'. Saving is disabled; no care records will be stored only in this browser.';renderChildCare();}
+};
+function renderChildCare(){
+ const options=db.students.filter(st=>st.cloudId).map(st=>`<option value="${esc(st.cloudId)}">${esc(st.name)} · ${esc(st.className)}</option>`).join('');
+ const selected=$('ccStudent').value,filter=$('ccFilterStudent').value;
+ $('ccStudent').innerHTML='<option value="">Select a registered child</option>'+options;if(selected)$('ccStudent').value=selected;
+ $('ccFilterStudent').innerHTML='<option value="">All children</option>'+options;if(filter)$('ccFilterStudent').value=filter;
+ const dateFilter=$('ccFilterDate').value;
+ const rows=childCareRecords.filter(r=>(!$('ccFilterStudent').value||r.student_id===$('ccFilterStudent').value)&&(!dateFilter||r.record_date===dateFilter));
+ $('childCareTable').innerHTML=rows.length?rows.map(r=>{const st=db.students.find(x=>x.cloudId===r.student_id);return `<tr><td>${esc(r.record_date)} ${esc((r.record_time||'').slice(0,5))}</td><td>${esc(st?.name||'Student record')}</td><td>${esc(r.record_type)}</td><td>${esc(r.details)}</td><td>${esc(r.caregiver_name||'—')}</td><td><button class="btn secondary" type="button" onclick="editChildCareRecord('${r.id}')">Edit</button> <button class="btn" type="button" onclick="deleteChildCareRecord('${r.id}')">Delete</button></td></tr>`}).join(''):'<tr><td colspan="6">No care records match this filter.</td></tr>';
+ $('ccSave').disabled=!childCareCloud.ready||!db.students.some(st=>st.cloudId);
+}
+function resetChildCareForm(){ $('childCareForm').reset();$('ccRecordId').value='';$('ccDate').value=localISODate();$('ccSave').textContent='Save care record';$('ccCancelEdit').style.display='none';$('ccFormStatus').textContent='';renderChildCare(); }
+window.editChildCareRecord=id=>{const r=childCareRecords.find(x=>x.id===id);if(!r)return;$('ccRecordId').value=r.id;$('ccStudent').value=r.student_id;$('ccType').value=r.record_type;$('ccDate').value=r.record_date;$('ccTime').value=(r.record_time||'').slice(0,5);$('ccCaregiver').value=r.caregiver_name||'';$('ccDetails').value=r.details;$('ccSave').textContent='Update care record';$('ccCancelEdit').style.display='inline-block';$('ccFormStatus').textContent='Editing an existing care record.';};
+window.deleteChildCareRecord=async id=>{if(!childCareCloud.ready)return;if(!confirm('Delete this child care record? This cannot be undone.'))return;const status=$('ccFormStatus');try{const {error}=await childCareCloud.client.from('child_care_records').delete().eq('id',id).eq('school_id',childCareCloud.schoolId);if(error)throw error;childCareRecords=childCareRecords.filter(r=>r.id!==id);renderChildCare();status.className='success';status.textContent='Care record deleted from Supabase.';}catch(err){status.className='notice danger';status.textContent='Could not delete record: '+err.message;}};
+$('childCareForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('ccFormStatus');if(!childCareCloud.ready){status.className='notice danger';status.textContent='Child Care Records is not connected. Nothing was saved.';return;}const studentId=$('ccStudent').value,details=$('ccDetails').value.trim();if(!studentId||!details){status.className='notice danger';status.textContent='Select a child and enter the care details.';return;}const payload={school_id:childCareCloud.schoolId,student_id:studentId,record_type:$('ccType').value,record_date:$('ccDate').value,record_time:$('ccTime').value||null,details,caregiver_name:$('ccCaregiver').value.trim()||null,updated_at:new Date().toISOString()};const id=$('ccRecordId').value,button=$('ccSave');button.disabled=true;status.className='notice';status.textContent=id?'Updating care record…':'Saving care record to Supabase…';try{let result;if(id)result=await childCareCloud.client.from('child_care_records').update(payload).eq('id',id).eq('school_id',childCareCloud.schoolId).select('id,student_id,record_type,record_date,record_time,details,caregiver_name,created_at').single();else result=await childCareCloud.client.from('child_care_records').insert({...payload,created_by:childCareCloud.userId}).select('id,student_id,record_type,record_date,record_time,details,caregiver_name,created_at').single();if(result.error)throw result.error;if(id)childCareRecords=childCareRecords.map(r=>r.id===id?result.data:r);else childCareRecords.unshift(result.data);resetChildCareForm();status.className='success';status.textContent='Care record saved successfully to Supabase.';}catch(err){status.className='notice danger';status.textContent='Could not save care record: '+(err.message||String(err));}finally{button.disabled=!childCareCloud.ready;}});
+$('ccCancelEdit').addEventListener('click',resetChildCareForm);$('ccFilterStudent').addEventListener('change',renderChildCare);$('ccFilterDate').addEventListener('change',renderChildCare);$('ccDate').value=localISODate();
+
+function reportDateInRange(value){
+ if(!value)return false;
+ const d=new Date(value);if(Number.isNaN(d.getTime()))return false;
+ const day=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+ const from=$('reportFrom').value?new Date($('reportFrom').value+'T00:00:00'):null;
+ const to=$('reportTo').value?new Date($('reportTo').value+'T23:59:59'):null;
+ return (!from||day>=from)&&(!to||day<=to);
+}
+function renderCentralIntegration(){
+ const status=$('centralDbStatus'),table=$('centralDbTable');
+ if(!centralDbContext.client||!centralDbContext.schoolId){status.className='notice';status.textContent='Waiting for secure school sign-in.';return;}
+ const modules=[['Students',studentCloud],['Parents / Guardians',parentCloud],['Attendance',attendanceCloud],['Transport',transportCloud],['Fees',feeCloud],['Staff',staffCloud],['Academic',academicCloud],['Communication Centre',communicationCloud],['School Calendar',calendarCloud],['Child Care Records',childCareCloud]];
+ const rows=modules.map(([name,state])=>{const sameClient=state.client===centralDbContext.client;const sameSchool=state.schoolId===centralDbContext.schoolId;const connected=!!state.ready&&sameClient&&sameSchool;return {name,connected,sameSchool,sameClient};});
+ table.innerHTML=rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.connected?'Connected and loaded':'Not fully connected'}</td><td>${r.sameSchool&&r.sameClient?'Same signed-in school':'Check connection scope'}</td></tr>`).join('');
+ const ready=rows.filter(r=>r.connected).length,allSame=rows.every(r=>r.sameClient&&r.sameSchool);
+ if(ready===modules.length&&allSame){status.className='success';status.textContent='Central integration check passed: all '+ready+' modules use one Supabase client and the same signed-in school scope.';}
+ else{status.className='notice';status.textContent=ready+' of '+modules.length+' modules loaded. '+(allSame?'All enabled modules use the same school scope.':'One or more modules do not match the central school connection.')+' Resolve any module status shown as not fully connected before security testing.';}
+}
+function reportRows(){
+ const attendance=db.attendance.filter(a=>reportDateInRange(a.date));
+ const tripRows=db.trips.flatMap(t=>t.children.map(c=>({trip:t,child:c}))).filter(x=>reportDateInRange(x.trip.date));
+ const care=childCareRecords.filter(r=>reportDateInRange(r.record_date));
+ const payments=db.feePayments.filter(p=>reportDateInRange(p.date));
+ const assessments=db.academicAssessments.filter(a=>!a.assessment_date||reportDateInRange(a.assessment_date));
+ const assessmentIds=new Set(assessments.map(a=>a.id));
+ const results=db.academicResults.filter(r=>assessmentIds.has(r.assessment_id));
+ return {attendance,tripRows,care,payments,assessments,results};
+}
+window.renderReports=function renderReports(){
+ const status=$('reportsCloudStatus');
+ const checks=[['Students',studentCloud.ready],['Parents',parentCloud.ready],['Attendance',attendanceCloud.ready],['Transport',transportCloud.ready],['Fees',feeCloud.ready],['Staff',staffCloud.ready],['Academic',academicCloud.ready],['Communication',communicationCloud.ready],['School Calendar',calendarCloud.ready],['Child Care',childCareCloud.ready]];
+ const missing=checks.filter(x=>!x[1]).map(x=>x[0]);
+ if(missing.length){status.className='notice';status.textContent='Some source registers are not ready: '+missing.join(', ')+'. Reports will show available connected data only; refresh after the module connections are resolved.';}
+ else {status.className='success';status.textContent='Connected to Supabase. Reports are calculated from the school registers loaded for this signed-in school.';}
+ const data=reportRows();
+ $('rStudents').textContent=db.students.length;$('rParents').textContent=db.parents.length;$('rStaff').textContent=db.staff.filter(x=>x.active).length;
+ $('rAttendance').textContent=data.attendance.length;$('rTransport').textContent=data.tripRows.length;$('rCare').textContent=data.care.length;
+ const classCounts={};db.students.forEach(st=>{const k=st.className||'Unassigned';classCounts[k]=(classCounts[k]||0)+1;});
+ $('reportClassTable').innerHTML=Object.keys(classCounts).sort().map(k=>`<tr><td>${esc(k)}</td><td>${classCounts[k]}</td><td>${db.students.length?Math.round(classCounts[k]/db.students.length*100)+'%':'0%'}</td></tr>`).join('')||'<tr><td colspan="3">No students are registered.</td></tr>';
+ const billed=db.feeInvoices.reduce((n,x)=>n+Number(x.amount||0),0),paid=data.payments.reduce((n,x)=>n+Number(x.amount||0),0),balance=db.feeInvoices.reduce((n,x)=>n+feeBalance(x),0);
+ $('rBilled').textContent='UGX '+billed.toLocaleString();$('rPaid').textContent='UGX '+paid.toLocaleString();$('rBalance').textContent='UGX '+balance.toLocaleString();
+ const totalResults=data.results.length,average=totalResults?data.results.reduce((n,r)=>{const a=db.academicAssessments.find(x=>x.id===r.assessment_id);return n+(Number(a?.max_score)>0?Number(r.score)/Number(a.max_score)*100:0)},0)/totalResults:null;
+ $('rAssessments').textContent=data.assessments.length;$('rResults').textContent=totalResults;$('rAverage').textContent=average===null?'—':average.toFixed(1)+'%';
+ const groups={};data.results.forEach(r=>{const a=db.academicAssessments.find(x=>x.id===r.assessment_id),cl=db.academicClasses.find(x=>x.id===a?.class_id),sub=db.academicSubjects.find(x=>x.id===a?.subject_id),key=(cl?.class_name||'Unknown class')+' · '+(sub?.subject_name||'Unknown subject');if(!groups[key])groups[key]={n:0,pct:0};groups[key].n++;groups[key].pct+=Number(a?.max_score)>0?Number(r.score)/Number(a.max_score)*100:0;});
+ $('reportAcademicTable').innerHTML=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`<tr><td>${esc(k.split(' · ')[0])}</td><td>${esc(k.split(' · ')[1])}</td><td>${v.n}</td><td>${(v.pct/v.n).toFixed(1)}%</td></tr>`).join('')||'<tr><td colspan="4">No assessment results in the selected range.</td></tr>';
+ const types={};data.care.forEach(r=>types[r.record_type]=(types[r.record_type]||0)+1);
+ $('reportCareTable').innerHTML=Object.entries(types).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('')||'<tr><td colspan="2">No child-care records in the selected range.</td></tr>';
+}
+function exportReportsCsv(){
+ const data=reportRows();const rows=[['Report','Metric','Value'],['Overview','Students',db.students.length],['Overview','Parents / guardians',db.parents.length],['Overview','Active staff',db.staff.filter(x=>x.active).length],['Attendance','Records in selected range',data.attendance.length],['Transport','Student trip records in selected range',data.tripRows.length],['Child Care','Records in selected range',data.care.length],['Fees','Total invoiced UGX',db.feeInvoices.reduce((n,x)=>n+Number(x.amount||0),0)],['Fees','Payments in selected range UGX',data.payments.reduce((n,x)=>n+Number(x.amount||0),0)],['Fees','Outstanding balance UGX',db.feeInvoices.reduce((n,x)=>n+feeBalance(x),0)],['Academic','Assessments',data.assessments.length],['Academic','Results',data.results.length]];
+ Object.entries(data.care.reduce((o,r)=>(o[r.record_type]=(o[r.record_type]||0)+1,o),{})).forEach(([k,v])=>rows.push(['Child Care',k,v]));
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='booboos-nest-school-reports.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);$('reportActionStatus').textContent='CSV report exported.';
+}
+$('reportRefresh').addEventListener('click',renderReports);$('reportFrom').addEventListener('change',renderReports);$('reportTo').addEventListener('change',renderReports);$('reportPrint').addEventListener('click',()=>window.print());$('reportCsv').addEventListener('click',exportReportsCsv);
+
+function renderAcademic(){
+ const teachers=db.staff.filter(x=>x.active);$('acClassTeacher').innerHTML='<option value="">Select staff (optional)</option>'+teachers.map(t=>`<option value="${t.id}">${esc(t.name)} — ${esc(t.jobTitle)}</option>`).join('');
+ $('academicClassTable').innerHTML=db.academicClasses.length?db.academicClasses.map(c=>`<tr><td>${esc(c.class_name)}</td><td>${esc(c.academic_year)}</td><td>${esc(db.staff.find(t=>t.id===c.class_teacher_id)?.name||'—')}</td></tr>`).join(''):'<tr><td colspan="3">No classes registered.</td></tr>';
+ const classOptions=db.academicClasses.map(c=>`<option value="${c.id}">${esc(c.class_name)} · ${esc(c.academic_year)}</option>`).join('');$('acSubjectClass').innerHTML=classOptions||'<option value="">Create a class first</option>';$('acAssessClass').innerHTML=classOptions||'<option value="">Create a class first</option>';
+ $('academicSubjectTable').innerHTML=db.academicSubjects.length?db.academicSubjects.map(x=>`<tr><td>${esc(db.academicClasses.find(c=>c.id===x.class_id)?.class_name||'—')}</td><td>${esc(x.subject_name)}</td><td>${esc(x.subject_code||'—')}</td></tr>`).join(''):'<tr><td colspan="3">No subjects registered.</td></tr>';
+ updateAcademicSubjects();$('acResultAssessment').innerHTML=db.academicAssessments.map(a=>`<option value="${a.id}">${esc(a.academic_period)} · ${esc(a.assessment_name)}</option>`).join('')||'<option value="">Create an assessment first</option>';
+ $('acResultStudent').innerHTML=db.students.map(st=>`<option value="${st.cloudId}">${esc(st.name)} · ${esc(st.className)}</option>`).join('')||'<option value="">Register students first</option>';
+ $('academicResultTable').innerHTML=db.academicResults.length?db.academicResults.map(r=>{const a=db.academicAssessments.find(x=>x.id===r.assessment_id),st=db.students.find(x=>x.cloudId===r.student_id),sub=db.academicSubjects.find(x=>x.id===a?.subject_id),cl=db.academicClasses.find(x=>x.id===a?.class_id);return `<tr><td>${esc(a?.academic_period||'—')}</td><td>${esc(cl?.class_name||'—')}</td><td>${esc(sub?.subject_name||'—')}</td><td>${esc(a?.assessment_name||'—')}</td><td>${esc(st?.name||'—')}</td><td>${esc(r.score)} / ${esc(a?.max_score||'—')}</td><td>${esc(r.teacher_comment||'—')}</td></tr>`}).join(''):'<tr><td colspan="7">No assessment results recorded.</td></tr>';
+}
+function updateAcademicSubjects(){const classId=$('acAssessClass').value;const list=db.academicSubjects.filter(x=>!classId||x.class_id===classId);$('acAssessSubject').innerHTML=list.map(x=>`<option value="${x.id}">${esc(x.subject_name)}</option>`).join('')||'<option value="">Add a subject for this class first</option>';}
+$('acAssessClass').addEventListener('change',updateAcademicSubjects);
+$('academicClassForm').onsubmit=async e=>{e.preventDefault();if(!academicCloud.ready)return;const b=e.target.querySelector('button');b.disabled=true;try{const payload={school_id:academicCloud.schoolId,class_name:$('acClassName').value.trim(),academic_year:$('acClassYear').value.trim(),class_teacher_id:$('acClassTeacher').value||null};const {data,error}=await academicCloud.client.from('academic_classes').insert(payload).select('id,class_name,academic_year,class_teacher_id').single();if(error)throw error;db.academicClasses.push(data);e.target.reset();$('acClassMessage').textContent='Class saved to Supabase.';renderAcademic();}catch(err){$('acClassMessage').textContent='Could not save class: '+err.message;}finally{b.disabled=false;}};
+$('academicSubjectForm').onsubmit=async e=>{e.preventDefault();if(!academicCloud.ready)return;const b=e.target.querySelector('button');b.disabled=true;try{const payload={school_id:academicCloud.schoolId,class_id:$('acSubjectClass').value,subject_name:$('acSubjectName').value.trim(),subject_code:$('acSubjectCode').value.trim()||null};const {data,error}=await academicCloud.client.from('academic_subjects').insert(payload).select('id,class_id,subject_name,subject_code').single();if(error)throw error;db.academicSubjects.push(data);e.target.reset();$('acSubjectMessage').textContent='Subject saved to Supabase.';renderAcademic();}catch(err){$('acSubjectMessage').textContent='Could not save subject: '+err.message;}finally{b.disabled=false;}};
+$('academicAssessmentForm').onsubmit=async e=>{e.preventDefault();if(!academicCloud.ready)return;const b=e.target.querySelector('button');b.disabled=true;try{const payload={school_id:academicCloud.schoolId,class_id:$('acAssessClass').value,subject_id:$('acAssessSubject').value,assessment_name:$('acAssessName').value.trim(),academic_period:$('acAssessPeriod').value.trim(),max_score:Number($('acAssessMax').value),assessment_date:$('acAssessDate').value||null,created_by:academicCloud.userId};const {data,error}=await academicCloud.client.from('academic_assessments').insert(payload).select('id,class_id,subject_id,assessment_name,academic_period,max_score,assessment_date').single();if(error)throw error;db.academicAssessments.unshift(data);e.target.reset();$('acAssessMax').value=100;$('acAssessMessage').textContent='Assessment created in Supabase.';renderAcademic();}catch(err){$('acAssessMessage').textContent='Could not create assessment: '+err.message;}finally{b.disabled=false;}};
+$('academicResultForm').onsubmit=async e=>{e.preventDefault();if(!academicCloud.ready)return;const b=e.target.querySelector('button'),a=db.academicAssessments.find(x=>x.id===$('acResultAssessment').value),score=Number($('acResultScore').value),student=db.students.find(x=>x.cloudId===$('acResultStudent').value),klass=db.academicClasses.find(x=>x.id===a?.class_id);if(!a||score<0||score>Number(a.max_score)){$('acResultMessage').textContent='Select an assessment and enter a score from 0 to '+(a?.max_score??'the maximum score')+'.';return;}if(!student||student.className!==klass?.class_name){$('acResultMessage').textContent='The selected student is not currently assigned to '+(klass?.class_name||'this class')+'. Please check the student register first.';return;}b.disabled=true;try{const payload={school_id:academicCloud.schoolId,assessment_id:a.id,student_id:$('acResultStudent').value,score,teacher_comment:$('acResultComment').value.trim()||null,recorded_by:academicCloud.userId};const {data,error}=await academicCloud.client.from('academic_results').insert(payload).select('id,assessment_id,student_id,score,teacher_comment').single();if(error)throw error;db.academicResults.push(data);e.target.reset();$('acResultMessage').textContent='Student result saved to Supabase.';renderAcademic();}catch(err){$('acResultMessage').textContent='Could not save result: '+err.message;}finally{b.disabled=false;}};
+
+function save(){localStorage.setItem('booboos_nest_connect_db',JSON.stringify(db));render()}
+function uid(prefix){return prefix+'-'+Math.floor(1000000+Math.random()*8999999)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function notify(parent,student,title,message){if(!parent)return;db.notifications.unshift({parentId:parent.id,studentId:student.id,title,message,date:today(),time:clock()})}
+function render(){
+ $('nStudents').textContent=db.students.length;$('nParents').textContent=db.parents.length;
+ const todayRows=db.attendance.filter(a=>a.date===today());$('nPresent').textContent=todayRows.filter(a=>a.arrival&&!a.departure).length;$('nPending').textContent=db.attendance.filter(a=>a.departure&&!a.homeConfirmed).length;$('nConfirmed').textContent=db.attendance.filter(a=>a.homeConfirmed).length;
+ $('studentTable').innerHTML=db.students.length?db.students.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.className)}</td><td>${esc(s.id)}</td><td>${db.parents.filter(p=>p.studentId===s.id).length}</td></tr>`).join(''):'<tr><td colspan="4">No students registered.</td></tr>';
+ const options=db.students.map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(s.className)} (${s.id})</option>`).join('');$('paStudent').innerHTML=options||'<option value="">Register a student first</option>';
+ $('parentTable').innerHTML=db.parents.length?db.parents.map(p=>{let s=db.students.find(x=>x.id===p.studentId);return `<tr><td>${esc(p.name)}</td><td>${esc(p.phone)}</td><td>${esc(p.relationship)}</td><td>${esc(s?.name||'—')}</td><td>${esc(p.status)}</td><td>${p.status!=='Approved'?`<button class="btn" onclick="approveParent('${p.id}')">Approve</button>`:'<span class="pill">Approved</span>'}</td></tr>`}).join(''):'<tr><td colspan="6">No parents registered.</td></tr>';
+ const approved=db.parents.filter(p=>p.status==='Approved');$('dashParent').innerHTML=approved.map(p=>`<option value="${p.id}">${esc(p.name)} — ${esc(p.phone)}</option>`).join('')||'<option value="">No approved parent accounts</option>';renderParentDash();
+ $('attendanceTable').innerHTML=todayRows.length?todayRows.slice().reverse().map(a=>{let s=db.students.find(x=>x.id===a.studentId);return `<tr><td>${esc(s?.name||'Unknown')}</td><td>${esc(s?.className||'—')}</td><td>${esc(a.arrival||'—')}</td><td>${esc(a.departure||'—')}</td><td>${esc(a.collector||'—')}</td><td>${a.departure?(a.homeConfirmed?'Confirmed':'PENDING'):'At school'}</td></tr>`}).join(''):'<tr><td colspan="6">No attendance records today.</td></tr>';
+ $('alertLog').innerHTML=db.notifications.length?db.notifications.map(n=>{let p=db.parents.find(x=>x.id===n.parentId);let s=db.students.find(x=>x.id===n.studentId);return `<div class="log"><strong>${esc(n.title)} — ${esc(s?.name||'Student')}</strong><div>${esc(n.message)}</div><small>To ${esc(p?.name||'Parent')} (${esc(p?.phone||'')}) · ${esc(n.date)} ${esc(n.time)}</small></div>`}).join(''):'<p class="muted">No notifications yet.</p>';
+ $('tripVehicle').innerHTML=db.vehicles.map(v=>`<option value="${v.id}">${esc(v.vehicle)} · ${esc(v.route)} (${esc(v.plate)})</option>`).join('')||'<option value="">Register a vehicle first</option>';
+ $('tripStudent').innerHTML=db.students.map(st=>`<option value="${st.id}">${esc(st.name)} — ${esc(st.className)}</option>`).join('')||'<option value="">Register a student first</option>';
+ $('tripSelect').innerHTML=db.trips.map(t=>{let v=db.vehicles.find(x=>x.id===t.vehicleId);return `<option value="${t.id}">${esc(t.date)} · ${esc(t.direction)} · ${esc(v?.vehicle||'Vehicle')}</option>`}).join('')||'<option value="">Create a journey first</option>';
+ $('transportTable').innerHTML=db.trips.flatMap(t=>{let v=db.vehicles.find(x=>x.id===t.vehicleId);return t.children.map(c=>{let st=db.students.find(x=>x.id===c.studentId);return `<tr><td>${esc(t.date)} · ${esc(t.direction)}</td><td>${esc(v?.vehicle||'—')} · ${esc(v?.route||'—')}</td><td>${esc(v?.driver||'—')}</td><td>${esc(st?.name||'Unknown')}</td><td>${esc(c.boarded||'—')}</td><td>${esc(c.handover||'—')} ${c.receiver?'to '+esc(c.receiver):''}</td><td>${c.handover?'Handed over':c.boarded?'On journey':'Assigned'}</td></tr>`})}).join('')||'<tr><td colspan="7">No transport events yet.</td></tr>';
+  $('feeStudent').innerHTML=db.students.map(st=>`<option value="${st.id}">${esc(st.name)} — ${esc(st.className)}</option>`).join('')||'<option value="">Register a student first</option>';
+  $('feeInvoiceSelect').innerHTML=db.feeInvoices.filter(inv=>feeBalance(inv)>0).map(inv=>{let st=db.students.find(x=>x.id===inv.studentId);return `<option value="${inv.id}">${esc(inv.invoiceNo)} · ${esc(st?.name||'Student')} · Balance UGX ${feeBalance(inv).toLocaleString()}</option>`}).join('')||'<option value="">No unpaid invoices</option>';
+  $('feeInvoiceTable').innerHTML=db.feeInvoices.length?db.feeInvoices.map(inv=>{let st=db.students.find(x=>x.id===inv.studentId),paid=feePaid(inv.id),bal=inv.amount-paid,status=bal<=0?'Paid':paid>0?'Part-paid':'Unpaid';return `<tr><td>${esc(inv.invoiceNo)}</td><td>${esc(st?.name||'Unknown')}</td><td>${esc(inv.description)} / ${esc(inv.period)}</td><td>${esc(inv.dueDate||'—')}</td><td>UGX ${paid.toLocaleString()}</td><td>UGX ${bal.toLocaleString()}</td><td>${status}</td></tr>`}).join(''):'<tr><td colspan="7">No invoices created.</td></tr>';
+  $('feePaymentTable').innerHTML=db.feePayments.length?db.feePayments.slice().reverse().map(pay=>{let inv=db.feeInvoices.find(x=>x.id===pay.invoiceId),st=db.students.find(x=>x.id===inv?.studentId);return `<tr><td>${esc(pay.date)}</td><td>${esc(st?.name||'Unknown')}</td><td>${esc(inv?.invoiceNo||'—')}</td><td>UGX ${Number(pay.amount).toLocaleString()}</td><td>${esc(pay.method)}</td><td>${esc(pay.reference||'—')}</td></tr>`}).join(''):'<tr><td colspan="6">No payments recorded.</td></tr>';
+  $('feeTotalBilled').textContent='UGX '+db.feeInvoices.reduce((n,x)=>n+Number(x.amount||0),0).toLocaleString();
+  $('feeTotalPaid').textContent='UGX '+db.feePayments.reduce((n,x)=>n+Number(x.amount||0),0).toLocaleString();
+  $('feeTotalBalance').textContent='UGX '+db.feeInvoices.reduce((n,x)=>n+feeBalance(x),0).toLocaleString();
+  $('staffTable').innerHTML=db.staff.length?db.staff.map(st=>`<tr><td>${esc(st.name)}</td><td>${esc(st.jobTitle)}</td><td>${esc(st.phone||'—')}</td><td>${esc(st.email||'—')}</td><td>${st.active?'<span class="pill">Active</span>':'<span class="pill" style="background:#f1f2f4;color:#667085">Inactive</span>'}</td><td><button class="btn secondary" type="button" onclick="editStaff('${st.id}')">Edit</button> <button class="btn secondary" type="button" onclick="toggleStaff('${st.id}')">${st.active?'Deactivate':'Reactivate'}</button></td></tr>`).join(''):'<tr><td colspan="6">No staff records found. Add your first staff member above.</td></tr>';
+}
+function renderParentDash(){let p=db.parents.find(x=>x.id===$('dashParent').value)||db.parents.find(x=>x.status==='Approved');if(!p){$('dashContent').textContent='No approved parent account available. Register and approve a parent first.';return}let s=db.students.find(x=>x.id===p.studentId);if(!s){$('dashContent').textContent='No student is linked to this parent.';return}let records=db.attendance.filter(a=>a.studentId===s.id).slice().reverse();let latest=records[0];let pending=records.find(a=>a.departure&&!a.homeConfirmed);$('dashContent').innerHTML=`<div class="success"><b>Parent:</b> ${esc(p.name)} · <b>Child:</b> ${esc(s.name)} · <b>Class:</b> ${esc(s.className)} · <b>Student ID:</b> ${esc(s.id)}</div><h3 style="margin-top:16px">Child's latest attendance</h3><p class="muted">${latest?`Arrival: ${esc(latest.arrival||'—')} · Departure: ${esc(latest.departure||'—')} · Status: ${latest.departure?(latest.homeConfirmed?'Safe arrival confirmed':'Awaiting safe-arrival confirmation'):'At school'}`:'No attendance records yet.'}</p>${pending?`<div class="notice">Safe-arrival confirmation is pending for this child's latest departure.</div>${pending.cloudId?'<p class="muted">Parent-authenticated safe-arrival confirmation will be connected in a later security milestone.</p>':`<button class="btn" style="margin-top:10px" onclick="confirmHome('${pending.id}')">Confirm safe arrival</button>`}`:''}<h3 style="margin-top:18px">Attendance history</h3>${records.length?records.slice(0,8).map(a=>`<div class="log">${esc(a.date)} · Arrival ${esc(a.arrival||'—')} · Departure ${esc(a.departure||'—')} · ${a.homeConfirmed?'Safe arrival confirmed':a.departure?'Confirmation pending':'At school'}</div>`).join(''):'<p class="muted">No attendance history.</p>'}`}
+window.approveParent=async id=>{let p=db.parents.find(x=>x.id===id);if(!p)return;if(!parentCloud.ready){$('parentCloudStatus').textContent='Parent database is not connected. Approval is disabled.';return}try{const {error}=await parentCloud.client.from('parents').update({verification_status:'approved'}).eq('id',id).eq('school_id',parentCloud.schoolId);if(error)throw error;p.status='Approved';render();$('parentCloudStatus').className='success';$('parentCloudStatus').textContent='Parent approval saved to Supabase.'}catch(err){$('parentCloudStatus').className='notice danger';$('parentCloudStatus').textContent='Could not approve parent in Supabase: '+(err.message||String(err))}};
+window.confirmHome=id=>{let a=db.attendance.find(x=>x.id===id);if(!a)return;a.homeConfirmed=true;a.homeConfirmedAt=clock();let s=db.students.find(x=>x.id===a.studentId),p=db.parents.find(x=>x.studentId===a.studentId&&x.status==='Approved');notify(p,s,'Safe arrival confirmed',`${s.name}'s safe arrival was confirmed at ${a.homeConfirmedAt}.`);save();renderParentDash()};
+window.editStaff=id=>{
+ const st=db.staff.find(x=>x.id===id);if(!st)return;
+ $('staffRecordId').value=st.id;$('staffName').value=st.name;$('staffJobTitle').value=st.jobTitle;$('staffPhone').value=st.phone;$('staffEmail').value=st.email;
+ $('staffSaveButton').textContent='Update Staff Member';$('staffCancelButton').style.display='inline-block';$('staffFormMessage').textContent='Editing '+st.name+'.';
+ $('staffName').focus();
+};
+function resetStaffForm(){ $('staffForm').reset();$('staffRecordId').value='';$('staffSaveButton').textContent='Save Staff Member';$('staffCancelButton').style.display='none';$('staffFormMessage').textContent=''; }
+$('staffCancelButton').onclick=resetStaffForm;
+window.toggleStaff=async id=>{
+ const st=db.staff.find(x=>x.id===id);if(!st||!staffCloud.ready)return;
+ const next=!st.active;
+ try{
+  const {error}=await staffCloud.client.from('staff').update({active:next}).eq('id',id).eq('school_id',staffCloud.schoolId);
+  if(error)throw error;
+  st.active=next;render();$('staffCloudStatus').className='success';$('staffCloudStatus').textContent=st.name+' has been '+(next?'reactivated':'deactivated')+' in Supabase.';
+ }catch(err){$('staffCloudStatus').className='notice danger';$('staffCloudStatus').textContent='Could not update staff status: '+(err.message||String(err));}
+};
+$('staffForm').onsubmit=async e=>{
+ e.preventDefault();if(!staffCloud.ready){$('staffFormMessage').textContent='Staff database is not connected. No staff record was saved.';return;}
+ const form=e.target,button=$('staffSaveButton'),id=$('staffRecordId').value;
+ const payload={full_name:$('staffName').value.trim(),job_title:$('staffJobTitle').value.trim(),phone:$('staffPhone').value.trim()||null,email:$('staffEmail').value.trim()||null};
+ if(!payload.full_name||!payload.job_title)return;
+ button.disabled=true;button.textContent=id?'Updating…':'Saving…';
+ try{
+  if(id){
+   const {data,error}=await staffCloud.client.from('staff').update(payload).eq('id',id).eq('school_id',staffCloud.schoolId).select('id,full_name,phone,email,job_title,active').single();if(error)throw error;
+   const i=db.staff.findIndex(x=>x.id===id);if(i>=0)db.staff[i]={id:data.id,name:data.full_name,phone:data.phone||'',email:data.email||'',jobTitle:data.job_title,active:data.active!==false};
+   $('staffFormMessage').textContent='Staff member updated successfully in Supabase.';
+  }else{
+   const {data,error}=await staffCloud.client.from('staff').insert({...payload,school_id:staffCloud.schoolId,active:true}).select('id,full_name,phone,email,job_title,active').single();if(error)throw error;
+   db.staff.push({id:data.id,name:data.full_name,phone:data.phone||'',email:data.email||'',jobTitle:data.job_title,active:data.active!==false});
+   $('staffFormMessage').textContent='Staff member saved successfully to Supabase.';
+  }
+  resetStaffForm();render();$('staffCloudStatus').className='success';$('staffCloudStatus').textContent='Connected to Supabase. Staff directory loaded ('+db.staff.length+' records). Changes are saved online.';
+ }catch(err){$('staffFormMessage').textContent='Could not save staff record to Supabase: '+(err.message||String(err))+'. Please check the directory before trying again.';}
+ finally{button.disabled=false;button.textContent=$('staffRecordId').value?'Update Staff Member':'Save Staff Member';}
+};
+
+$('studentForm').onsubmit=async e=>{e.preventDefault();const form=e.target,button=form.querySelector('button');if(!studentCloud.enabled||!studentCloud.ready){$('studentCloudStatus').textContent='Student database is not connected. Please sign in again or refresh; no student has been saved.';return}const fullName=$('stName').value.trim(),studentCode=uid('BN');button.disabled=true;button.textContent='Saving to school database…';try{const payload={school_id:studentCloud.schoolId,student_code:studentCode,full_name:fullName,date_of_birth:$('stDob').value||null,gender:$('stGender').value||null,class_name:$('stClass').value,admission_date:$('stAdmission').value||null};const {data,error}=await studentCloud.client.from('students').insert(payload).select('id,student_code,full_name,date_of_birth,gender,class_name,admission_date,status').single();if(error)throw error;db.students.push({id:data.student_code,name:data.full_name,dob:data.date_of_birth||'',gender:data.gender||'',className:data.class_name,admission:data.admission_date||'',cloudId:data.id,status:data.status});render();form.reset();$('studentCloudStatus').className='success';$('studentCloudStatus').textContent='Student saved successfully to Supabase. Total school records loaded: '+db.students.length+'.'}catch(err){$('studentCloudStatus').className='notice danger';$('studentCloudStatus').textContent='Could not save student to Supabase: '+(err.message||String(err))+'. Please do not submit again until we check the error.'}finally{button.disabled=false;button.textContent='Register Student'}};
+$('parentForm').onsubmit=async e=>{
+ e.preventDefault();
+ const form=e.target,button=form.querySelector('button');
+ if(!parentCloud.enabled||!parentCloud.ready){$('parentCloudStatus').className='notice danger';$('parentCloudStatus').textContent='Parent database is not connected. No parent has been saved.';return}
+ const student=db.students.find(st=>st.id===$('paStudent').value);
+ if(!student||!student.cloudId){$('parentCloudStatus').className='notice danger';$('parentCloudStatus').textContent='Select a student already registered in the school database.';return}
+ const payload={school_id:parentCloud.schoolId,full_name:$('paName').value.trim(),phone:$('paPhone').value.trim(),email:$('paEmail').value.trim()||null,relationship:$('paRelation').value,verification_status:$('paStatus').value==='Approved'?'approved':'pending'};
+ button.disabled=true;button.textContent='Saving to school database…';
+ try{
+  const {data:parent,error:parentError}=await parentCloud.client.from('parents').insert(payload).select('id,full_name,phone,email,relationship,verification_status').single();
+  if(parentError) throw parentError;
+  const {error:linkError}=await parentCloud.client.from('student_parents').insert({school_id:parentCloud.schoolId,parent_id:parent.id,student_id:student.cloudId,is_primary:true});
+  if(linkError){await parentCloud.client.from('parents').delete().eq('id',parent.id).eq('school_id',parentCloud.schoolId);throw linkError}
+  db.parents.push({id:parent.id,name:parent.full_name,phone:parent.phone,email:parent.email||'',relationship:parent.relationship||'',studentId:student.id,cloudStudentId:student.cloudId,status:parent.verification_status==='approved'?'Approved':'Pending school verification'});
+  render();form.reset();$('parentCloudStatus').className='success';$('parentCloudStatus').textContent='Parent and student link saved successfully to Supabase.';
+ }catch(err){$('parentCloudStatus').className='notice danger';$('parentCloudStatus').textContent='Could not save parent to Supabase: '+(err.message||String(err))+'. Please do not submit again until we check the error.'}
+ finally{button.disabled=false;button.textContent='Save Parent / Link Student'}
+};
+$('dashParent').onchange=renderParentDash;
+$('attAction').onchange=()=> $('departureBox').classList.toggle('hidden',$('attAction').value!=='out');
+async function processCode(code){
+ if(!attendanceCloud.ready){$('attMessage').textContent='Attendance is not connected to Supabase. No attendance was recorded.';return}
+ let s=db.students.find(x=>x.id.toLowerCase()===code.trim().toLowerCase());
+ if(!s||!s.cloudId){$('attMessage').textContent='Student ID not found in the connected school register. Check the reference.';return}
+ let staff=$('attStaff').value.trim()||'Staff not entered';
+ let parent=db.parents.find(x=>x.studentId===s.id&&x.status==='Approved');
+ const action=$('attAction').value;
+ const todayISO=localISODate();
+ try{
+  if(action==='in'){
+   if(db.attendance.some(a=>a.studentId===s.id&&a.date===today()&&!a.departure)){
+    $('attMessage').textContent='This child already has an open arrival record today.';return;
+   }
+   const now=new Date();
+   const payload={school_id:attendanceCloud.schoolId,student_id:s.cloudId,attendance_date:todayISO,arrival_at:now.toISOString(),recorded_by:attendanceCloud.userId};
+   const {data,error}=await attendanceCloud.client.from('attendance').insert(payload)
+    .select('id,student_id,attendance_date,arrival_at,departure_at,collected_by_name,collection_method,safe_arrival_confirmed_at').single();
+   if(error) throw error;
+   const a={id:data.id,cloudId:data.id,studentId:s.id,date:attendanceDate(data.attendance_date),arrival:attendanceClock(data.arrival_at),departure:'',collector:'',method:'',homeConfirmed:false};
+   db.attendance.push(a);
+   notify(parent,s,'School arrival recorded',`${s.name} checked in at school at ${a.arrival}.`);
+   $('attMessage').textContent=`Arrival for ${s.name} saved successfully to Supabase.`;
+  }else{
+   let a=db.attendance.find(x=>x.studentId===s.id&&x.date===today()&&!x.departure&&x.cloudId);
+   if(!a){$('attMessage').textContent='No open arrival record found in Supabase for today.';return}
+   let collector=$('attCollector').value.trim();
+   if(!collector){$('attMessage').textContent='Enter the collecting / receiving adult.';return}
+   const now=new Date();
+   const update={departure_at:now.toISOString(),collected_by_name:collector,collection_method:$('attMethod').value};
+   const {data,error}=await attendanceCloud.client.from('attendance').update(update)
+    .eq('id',a.cloudId).eq('school_id',attendanceCloud.schoolId)
+    .select('id,departure_at,collected_by_name,collection_method').single();
+   if(error) throw error;
+   a.departure=attendanceClock(data.departure_at);a.collector=data.collected_by_name;a.method=data.collection_method;
+   notify(parent,s,'School departure recorded',`${s.name} left school at ${a.departure} with ${collector} (${a.method}). Please confirm safe arrival separately.`);
+   $('attMessage').textContent='Departure saved successfully to Supabase. Safe arrival remains pending until confirmed.';
+  }
+  $('attCode').value='';save();
+ }catch(err){
+  $('attMessage').textContent='Could not save attendance to Supabase: '+(err.message||String(err))+'. The attendance record was not marked as saved.';
+ }
+}
+$('recordAttendance').onclick=()=>processCode($('attCode').value);
+async function stopCamera(){scanActive=false;if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('camera').srcObject=null}
+$('stopCamera').onclick=stopCamera;
+$('startCamera').onclick=async()=>{try{if(!('BarcodeDetector'in window)){ $('attMessage').textContent='This browser does not support built-in QR scanning. Enter the student ID manually.';return}camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('camera').srcObject=camStream;await $('camera').play();detector=new BarcodeDetector({formats:['qr_code']});scanActive=true;$('attMessage').textContent='Camera active. Hold the QR code in view.';const tick=async()=>{if(!scanActive)return;try{let codes=await detector.detect($('camera'));if(codes.length){await stopCamera();processCode(codes[0].rawValue);return}}catch(e){}requestAnimationFrame(tick)};tick()}catch(e){$('attMessage').textContent='Camera unavailable. Allow camera access or enter the ID manually.'}};
+
+$('transportSetup').onsubmit=async e=>{
+ e.preventDefault();if(!transportCloud.ready){$('tripMessage').textContent='Transport is not connected to Supabase. No vehicle or driver was saved.';return}
+ const button=e.target.querySelector('button');button.disabled=true;
+ let createdStaffId=null;
+ try{
+  const staffPayload={school_id:transportCloud.schoolId,full_name:$('trDriver').value.trim(),phone:$('trPhone').value.trim()||null,job_title:'Driver',active:true};
+  const {data:driver,error:staffError}=await transportCloud.client.from('staff').insert(staffPayload).select('id,full_name,phone,job_title,active').single();
+  if(staffError)throw staffError;createdStaffId=driver.id;
+  const vehiclePayload={school_id:transportCloud.schoolId,vehicle_name:$('trVehicle').value.trim(),registration_number:$('trPlate').value.trim(),driver_staff_id:driver.id,route_name:$('trRoute').value.trim(),active:true};
+  const {data:vehicle,error:vehicleError}=await transportCloud.client.from('vehicles').insert(vehiclePayload).select('id,vehicle_name,registration_number,driver_staff_id,route_name,active').single();
+  if(vehicleError){await transportCloud.client.from('staff').delete().eq('id',createdStaffId).eq('school_id',transportCloud.schoolId);throw vehicleError}
+  db.vehicles.push({id:vehicle.id,vehicle:vehicle.vehicle_name,plate:vehicle.registration_number,driver:driver.full_name,phone:driver.phone||'',driverStaffId:driver.id,route:vehicle.route_name,active:vehicle.active});
+  save();e.target.reset();$('tripMessage').textContent='Vehicle and driver saved successfully to Supabase.';
+ }catch(err){$('tripMessage').textContent='Could not save vehicle and driver to Supabase: '+(err.message||String(err))+'. Nothing was reported as saved.'}
+ finally{button.disabled=false}
+};
+$('tripForm').onsubmit=async e=>{
+ e.preventDefault();if(!transportCloud.ready){$('tripMessage').textContent='Transport is not connected to Supabase. No journey was created.';return}
+ const button=e.target.querySelector('button');button.disabled=true;
+ try{
+  const vehicleId=$('tripVehicle').value;if(!db.vehicles.some(v=>v.id===vehicleId))throw new Error('Register a vehicle first.');
+  const payload={school_id:transportCloud.schoolId,vehicle_id:vehicleId,trip_date:$('tripDate').value,direction:$('tripDirection').value==='Morning pickup to school'?'morning_pickup':'afternoon_dropoff',created_by:transportCloud.userId};
+  const {data,error}=await transportCloud.client.from('transport_trips').insert(payload).select('id,vehicle_id,trip_date,direction,status').single();if(error)throw error;
+  db.trips.push({id:data.id,vehicleId:data.vehicle_id,direction:data.direction==='morning_pickup'?'Morning pickup to school':'Afternoon drop-off from school',date:data.trip_date,status:data.status,children:[]});
+  save();$('tripMessage').textContent='Transport journey created successfully in Supabase. You can now record boarding and handovers.';
+ }catch(err){$('tripMessage').textContent='Could not create journey in Supabase: '+(err.message||String(err))+'. No journey was marked as saved.'}
+ finally{button.disabled=false}
+};
+$('tripRecord').onclick=async()=>{
+ if(!transportCloud.ready){$('tripMessage').textContent='Transport is not connected to Supabase. No transport event was saved.';return}
+ const button=$('tripRecord');button.disabled=true;
+ try{
+  const t=db.trips.find(x=>x.id===$('tripSelect').value),st=db.students.find(x=>x.id===$('tripStudent').value);
+  if(!t||!st||!st.cloudId)throw new Error('Choose a journey and a student loaded from the school database.');
+  let child=t.children.find(x=>x.studentId===st.id);
+  if($('tripAction').value==='board'){
+   if(child?.boarded)throw new Error('Boarding has already been recorded for this child on this journey.');
+   const now=new Date();
+   if(!child){
+    const payload={school_id:transportCloud.schoolId,trip_id:t.id,student_id:st.cloudId,boarded_at:now.toISOString(),boarded_by:transportCloud.userId};
+    const {data,error}=await transportCloud.client.from('transport_trip_students').insert(payload).select('id,trip_id,student_id,boarded_at,handed_over_at,received_by_name,received_by_phone').single();if(error)throw error;
+    child={id:data.id,studentId:st.id,cloudStudentId:st.cloudId,boarded:attendanceClock(data.boarded_at),boardedAt:data.boarded_at,handover:'',receiver:'',receiverPhone:''};t.children.push(child);
+   }else{
+    const {data,error}=await transportCloud.client.from('transport_trip_students').update({boarded_at:now.toISOString(),boarded_by:transportCloud.userId}).eq('id',child.id).eq('school_id',transportCloud.schoolId).select('id,boarded_at').single();if(error)throw error;child.boarded=attendanceClock(data.boarded_at);child.boardedAt=data.boarded_at;
+   }
+   $('tripMessage').textContent=`Boarding for ${st.name} saved successfully to Supabase.`;
+   const parent=db.parents.find(x=>x.studentId===st.id&&x.status==='Approved');notify(parent,st,'Transport boarding recorded',`${st.name} boarded ${db.vehicles.find(v=>v.id===t.vehicleId)?.vehicle||'the school vehicle'} at ${child.boarded}.`);
+  }else{
+   const receiver=$('tripReceiver').value.trim();if(!receiver)throw new Error('Enter the authorised receiving adult before handover.');
+   if(!child?.boarded||!child.id)throw new Error('Record boarding in Supabase before recording handover.');
+   const now=new Date();const {data,error}=await transportCloud.client.from('transport_trip_students').update({handed_over_at:now.toISOString(),received_by_name:receiver,handed_over_by:transportCloud.userId}).eq('id',child.id).eq('school_id',transportCloud.schoolId).select('id,handed_over_at,received_by_name,received_by_phone').single();if(error)throw error;
+   child.handover=attendanceClock(data.handed_over_at);child.receiver=data.received_by_name;child.receiverPhone=data.received_by_phone||'';
+   $('tripMessage').textContent=`Handover for ${st.name} to ${receiver} saved successfully to Supabase.`;
+   const parent=db.parents.find(x=>x.studentId===st.id&&x.status==='Approved');notify(parent,st,'Transport handover recorded',`${st.name} was handed over to ${receiver} at ${child.handover}.`);
+  }
+  save();
+ }catch(err){$('tripMessage').textContent='Could not save transport event to Supabase: '+(err.message||String(err))+'. The event was not marked as saved.'}
+ finally{button.disabled=false}
+};
+$('tripAction').onchange=()=> $('tripReceiver').parentElement.classList.toggle('hidden',$('tripAction').value!=='handover');
+$('tripDate').value=new Date().toISOString().slice(0,10);
+
+
+function feePaid(invoiceId){return db.feePayments.filter(p=>p.invoiceId===invoiceId).reduce((n,p)=>n+Number(p.amount||0),0)}
+function feeBalance(invoice){return Math.max(0,Number(invoice.amount||0)-feePaid(invoice.id))}
+$('feeInvoiceForm').onsubmit=async e=>{
+ e.preventDefault();const form=e.target,button=form.querySelector('button');
+ if(!feeCloud.ready){$('feeMessage').textContent='Fees database is not connected. No invoice has been saved.';return}
+ const student=db.students.find(s=>s.id===$('feeStudent').value),amount=Number($('feeAmount').value);
+ if(!student||!student.cloudId){$('feeMessage').textContent='Select a student already registered in Supabase.';return}
+ if(!Number.isSafeInteger(amount)||amount<=0){$('feeMessage').textContent='Enter a valid whole-number amount in UGX.';return}
+ const invoiceNo=uid('BN-INV');button.disabled=true;button.textContent='Saving to school database…';
+ try{
+  const payload={school_id:feeCloud.schoolId,invoice_number:invoiceNo,student_id:student.cloudId,description:$('feeDescription').value.trim(),academic_period:$('feePeriod').value.trim(),amount_due:amount,due_date:$('feeDueDate').value||null,created_by:feeCloud.userId};
+  const {data,error}=await feeCloud.client.from('fee_invoices').insert(payload).select('id,invoice_number,student_id,description,academic_period,amount_due,due_date,status,created_at').single();
+  if(error)throw error;
+  db.feeInvoices.push({id:data.id,cloudId:data.id,invoiceNo:data.invoice_number,studentId:student.id,cloudStudentId:data.student_id,description:data.description,period:data.academic_period,amount:Number(data.amount_due),dueDate:data.due_date||'',createdAt:data.created_at,status:data.status});
+  form.reset();render();$('feeCloudStatus').className='success';$('feeMessage').textContent='Invoice '+data.invoice_number+' saved successfully to Supabase.';
+ }catch(err){$('feeMessage').textContent='Could not save invoice to Supabase: '+(err.message||String(err))+'. Please do not submit again until we check the error.'}
+ finally{button.disabled=!feeCloud.ready;button.textContent='Create Invoice'}
+};
+$('feePaymentForm').onsubmit=async e=>{
+ e.preventDefault();const form=e.target,button=form.querySelector('button');
+ if(!feeCloud.ready){$('feeMessage').textContent='Fees database is not connected. No payment has been saved.';return}
+ const inv=db.feeInvoices.find(x=>x.id===$('feeInvoiceSelect').value),amount=Number($('feePaidAmount').value);
+ if(!inv){$('feeMessage').textContent='Choose an unpaid invoice.';return}
+ if(!Number.isSafeInteger(amount)||amount<=0){$('feeMessage').textContent='Enter a valid whole-number payment amount in UGX.';return}
+ if(amount>feeBalance(inv)){$('feeMessage').textContent='Payment exceeds the outstanding balance.';return}
+ const paymentDate=$('feePaymentDate').value,methodMap={'Cash':'cash','Bank transfer':'bank_transfer','Mobile money':'mobile_money','Card':'card','Other':'other'},method=methodMap[$('feeMethod').value]||'other';
+ button.disabled=true;button.textContent='Saving payment to school database…';
+ try{
+  const payload={school_id:feeCloud.schoolId,invoice_id:inv.id,amount,payment_date:paymentDate,payment_method:method,reference:$('feeReference').value.trim()||null,received_by:feeCloud.userId};
+  const {data,error}=await feeCloud.client.from('fee_payments').insert(payload).select('id,invoice_id,amount,payment_date,payment_method,reference,created_at').single();
+  if(error)throw error;
+  db.feePayments.push({id:data.id,cloudId:data.id,invoiceId:data.invoice_id,amount:Number(data.amount),date:data.payment_date,method:$('feeMethod').value,reference:data.reference||'',createdAt:data.created_at});
+  const newBalance=feeBalance(inv),newStatus=newBalance<=0?'paid':'part_paid';
+  const {error:updateError}=await feeCloud.client.from('fee_invoices').update({status:newStatus}).eq('id',inv.id).eq('school_id',feeCloud.schoolId);
+  if(updateError){render();$('feeCloudStatus').className='notice danger';$('feeCloudStatus').textContent='Payment was saved to Supabase, but invoice status could not be refreshed: '+updateError.message+'. The payment remains recorded; refresh and check the invoice.';}
+  else inv.status=newStatus;
+  form.reset();$('feePaymentDate').value=new Date().toISOString().slice(0,10);render();$('feeMessage').textContent='Payment of UGX '+amount.toLocaleString()+' saved successfully to Supabase.';
+ }catch(err){$('feeMessage').textContent='Could not save payment to Supabase: '+(err.message||String(err))+'. Please check the payment history before trying again.'}
+ finally{button.disabled=!feeCloud.ready;button.textContent='Save Payment'}
+};
+$('feePaymentDate').value=new Date().toISOString().slice(0,10);
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='parentdash')renderParentDash();if(b.dataset.tab==='academic')renderAcademic();if(b.dataset.tab==='calendar')renderCalendar();if(b.dataset.tab==='childcare')renderChildCare();if(b.dataset.tab==='reports')renderReports()});
+render();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://tllbwmtlfallhoztggpi.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_3hozfnn85E9MTZ7Fp4ytaA_sFizfwqu';
+  const status = document.getElementById('authStatus');
+  const gate = document.getElementById('authGate');
+  const form = document.getElementById('authLoginForm');
+  const banner = document.getElementById('authBanner');
+  const resetPanel = document.getElementById('resetPasswordPanel');
+  const resetForm = document.getElementById('resetPasswordForm');
+  const loginForm = document.getElementById('authLoginForm');
+  const parentPortal = document.getElementById('parentPortal');
+  if (!window.supabase || !window.supabase.createClient) {
+    status.textContent = 'Could not load the Supabase sign-in library. Check your internet connection and refresh.';
+    return;
+  }
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  window.schoolSupabaseClient = client;
+  const showResetPanel = (message) => {
+    resetPanel.style.display = 'block';
+    loginForm.style.display = 'none';
+    document.getElementById('forgotPasswordButton').style.display = 'none';
+    status.textContent = message || 'Choose a new password for your account.';
+  };
+  const showLoginPanel = () => {
+    resetPanel.style.display = 'none';
+    loginForm.style.display = 'block';
+    document.getElementById('forgotPasswordButton').style.display = 'inline-block';
+  };
+  document.getElementById('forgotPasswordButton').addEventListener('click', async () => {
+    const email = document.getElementById('authEmail').value.trim();
+    if (!email) { status.textContent = 'Enter your account email address first, then choose Forgot password.'; return; }
+    const button = document.getElementById('forgotPasswordButton');
+    button.disabled = true;
+    status.textContent = 'Sending a secure password-reset email…';
+    try {
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
+      status.textContent = 'If this email belongs to an account, a password-reset link has been sent. Open it in this same browser where you requested it.';
+    } catch (err) { status.textContent = 'Could not send the reset email: ' + (err.message || String(err)); }
+    finally { button.disabled = false; }
+  });
+  document.getElementById('backToLoginButton').addEventListener('click', showLoginPanel);
+  resetForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const password = document.getElementById('newPassword').value;
+    const confirmation = document.getElementById('confirmNewPassword').value;
+    if (password.length < 8) { status.textContent = 'Use at least 8 characters for your new password.'; return; }
+    if (password !== confirmation) { status.textContent = 'The two passwords do not match. Please check them.'; return; }
+    const button = resetForm.querySelector('button');
+    button.disabled = true; button.textContent = 'Updating password…';
+    const { error } = await client.auth.updateUser({ password });
+    if (error) status.textContent = 'Password update failed: ' + error.message;
+    else {
+      status.textContent = 'Your password has been updated. Signing you in…';
+      history.replaceState(null, document.title, window.location.pathname + window.location.search);
+      const { data } = await client.auth.getSession();
+      if (data.session) await unlock(data.session);
+      else { showLoginPanel(); status.textContent = 'Password updated. Please sign in with your new password.'; }
+    }
+    button.disabled = false; button.textContent = 'Save new password';
+  });
+  document.getElementById('logoutButton').addEventListener('click', async () => {
+    const button = document.getElementById('logoutButton');
+    button.disabled = true; button.textContent = 'Signing out…';
+    const { error } = await client.auth.signOut();
+    if (error) { banner.style.display='block'; banner.textContent='Could not sign out: '+error.message; button.disabled=false; button.textContent='Log out'; }
+  });
+  document.getElementById('parentLogout').addEventListener('click', async () => { await client.auth.signOut(); });
+
+  async function loadParentPortal(client, profile, user) {
+    const statusEl = document.getElementById('parentPortalStatus');
+    const content = document.getElementById('parentPortalContent');
+    statusEl.className = 'notice';
+    statusEl.textContent = 'Checking your approved parent record…';
+    content.textContent = '';
+    try {
+      const { data: parent, error: parentError } = await client.from('parents')
+        .select('id, full_name, verification_status')
+        .eq('user_id', user.id).eq('school_id', profile.school_id).maybeSingle();
+      if (parentError) throw parentError;
+      if (!parent || parent.verification_status !== 'approved') throw new Error('No approved parent record is linked to this login. Please contact the school office.');
+      const { data: links, error: linkError } = await client.from('student_parents')
+        .select('student_id').eq('parent_id', parent.id).eq('school_id', profile.school_id);
+      if (linkError) throw linkError;
+      if (!links || !links.length) throw new Error('No student is linked to your parent record yet. Please contact the school office.');
+      const ids = links.map(x => x.student_id);
+      const { data: children, error: childError } = await client.from('students')
+        .select('id, full_name, class_name, student_code').in('id', ids).eq('school_id', profile.school_id);
+      if (childError) throw childError;
+      const { data: attendance, error: attendanceError } = await client.from('attendance')
+        .select('student_id, attendance_date, arrival_at, departure_at, safe_arrival_confirmed_at')
+        .in('student_id', ids).eq('school_id', profile.school_id).order('attendance_date', {ascending:false}).limit(50);
+      if (attendanceError) throw attendanceError;
+      statusEl.className = 'success';
+      statusEl.textContent = 'Signed in securely as ' + (parent.full_name || profile.full_name || user.email) + '. Only children linked to this parent account are shown.';
+      (children || []).forEach(child => {
+        const section = document.createElement('section'); section.className = 'card';
+        const heading = document.createElement('h3'); heading.textContent = child.full_name + ' · ' + (child.class_name || 'Class not set');
+        const details = document.createElement('p'); details.className = 'muted'; details.textContent = 'Student ID: ' + (child.student_code || 'Not assigned');
+        const h = document.createElement('h3'); h.textContent = 'Attendance history'; section.append(heading, details, h);
+        const rows = (attendance || []).filter(a => a.student_id === child.id);
+        if (!rows.length) { const empty = document.createElement('p'); empty.className='muted'; empty.textContent='No attendance records yet.'; section.append(empty); }
+        rows.forEach(a => { const row=document.createElement('div'); row.className='log'; const date=a.attendance_date || 'Date unavailable'; const arrival=a.arrival_at ? new Date(a.arrival_at).toLocaleTimeString() : '—'; const departure=a.departure_at ? new Date(a.departure_at).toLocaleTimeString() : '—'; const home=a.safe_arrival_confirmed_at ? 'Safe arrival confirmed' : (a.departure_at ? 'Confirmation pending' : 'At school / no departure recorded'); row.textContent=date+' · Arrival '+arrival+' · Departure '+departure+' · '+home; section.append(row); });
+        content.append(section);
+      });
+      if (!(children || []).length) throw new Error('No linked child records were returned. Please contact the school office.');
+    } catch (err) {
+      statusEl.className = 'notice danger';
+      statusEl.textContent = 'Parent portal could not load: ' + (err.message || String(err));
+    }
+  }
+  async function unlock(session) {
+    if (!session?.user) return false;
+    status.textContent = 'Checking your school account and access…';
+    const { data: profile, error } = await client.from('user_profiles')
+      .select('full_name, role, active, school_id')
+      .eq('user_id', session.user.id).maybeSingle();
+    if (error) { status.textContent = 'You signed in, but the school profile could not be checked: ' + error.message; return false; }
+    if (!profile || !profile.active) {
+      status.textContent = 'This account has no active school profile. Please contact the school administrator.';
+      await client.auth.signOut(); return false;
+    }
+    if (profile.role === 'parent') {
+      gate.style.display = 'none'; document.body.classList.remove('auth-locked'); document.body.classList.add('parent-mode');
+      banner.style.display = 'none'; parentPortal.style.display = 'block'; await loadParentPortal(client, profile, session.user); return true;
+    }
+    if (profile.role !== 'school_admin') {
+      status.textContent = 'This account is not enabled for the administrator dashboard.';
+      await client.auth.signOut(); return false;
+    }
+    document.body.classList.remove('parent-mode'); parentPortal.style.display = 'none';
+    centralDbContext={client,schoolId:profile.school_id,userId:session.user.id};
+    gate.style.display = 'none'; document.body.classList.remove('auth-locked');
+    banner.style.display = 'block';
+    banner.textContent = 'Signed in as ' + (profile.full_name || session.user.email) + ' · School administrator. Student, Parent / Guardian, Attendance, Transport, Fees, Staff, Academic Management, Communication Centre, School Calendar and Child Care Records are connecting to Supabase.';
+    if (typeof window.connectStudentCloud === 'function') await window.connectStudentCloud(client, profile.school_id, session.user.id);
+    if (typeof window.connectParentCloud === 'function') await window.connectParentCloud(client, profile.school_id, session.user.id);
+    if (typeof window.connectAttendanceCloud === 'function') await window.connectAttendanceCloud(client, profile.school_id, session.user.id);
+    if (typeof window.connectTransportCloud === 'function') await window.connectTransportCloud(client, profile.school_id, session.user.id);
+    if (typeof window.connectFeesCloud === 'function') await window.connectFeesCloud(client, profile.school_id, session.user.id);
+    if (typeof window.connectStaffCloud === 'function') await window.connectStaffCloud(client, profile.school_id, session.user.id);
+    if (typeof window.connectAcademicCloud === 'function') await window.connectAcademicCloud(client, profile.school_id, session.user.id);
+    if (typeof window.connectCommunicationCloud === 'function') await window.connectCommunicationCloud(client, profile.school_id, session.user.id);
+    if (typeof window.connectCalendarCloud === 'function') await window.connectCalendarCloud(client, profile.school_id, session.user.id);
+    if (typeof window.connectChildCareCloud === 'function') await window.connectChildCareCloud(client, profile.school_id, session.user.id);
+    if (typeof window.renderReports === 'function') window.renderReports();
+    if (typeof window.renderCentralIntegration === 'function') window.renderCentralIntegration();
+    banner.textContent = feeCloud.ready && staffCloud.ready && academicCloud.ready
+      ? 'Signed in as ' + (profile.full_name || session.user.email) + ' · School administrator. Student, Parent / Guardian, Attendance, Transport, Fees, Staff, Academic Management, Communication Centre, School Calendar and Child Care Records are connected to Supabase.'
+      : 'Signed in as ' + (profile.full_name || session.user.email) + ' · School administrator. Check the module connection messages in the application.';
+    return true;
+  }
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = form.querySelector('button'); button.disabled = true; button.textContent = 'Signing in…';
+    status.textContent = 'Checking your account…';
+    const { data, error } = await client.auth.signInWithPassword({
+      email: document.getElementById('authEmail').value.trim(),
+      password: document.getElementById('authPassword').value
+    });
+    if (error) status.textContent = 'Sign-in failed: ' + error.message;
+    else await unlock(data.session);
+    button.disabled = false; button.textContent = 'Sign in';
+  });
+  client.auth.getSession().then(({data}) => { if (data.session) unlock(data.session); });
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') { gate.style.display='flex'; showResetPanel('Your recovery link is verified. Choose a new password below.'); }
+    if (!session) {
+      gate.style.display='flex'; document.body.classList.remove('parent-mode'); document.body.classList.add('auth-locked');
+      banner.style.display='none'; parentPortal.style.display='none'; document.getElementById('parentPortalContent').textContent='';
+      document.getElementById('parentPortalStatus').textContent='Signed out.';
+    }
+  });
+})();
+</script></body></html>
