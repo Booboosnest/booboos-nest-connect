@@ -6,7 +6,7 @@
 #authGate{position:fixed;inset:0;z-index:1000;background:rgba(18,52,90,.96);display:flex;align-items:center;justify-content:center;padding:20px}#authGate .auth-card{width:min(440px,100%);background:#fff;border-radius:16px;padding:26px;box-shadow:0 18px 60px #0004}#authGate h2{margin-bottom:6px}#authGate .auth-status{font-size:13px;line-height:1.5;margin-top:12px;color:#475467}#authGate button{margin-top:16px}#authBanner{display:none;background:#eaf7ef;border-bottom:1px solid #b7e0c5;color:#176b3c;padding:9px 5%;font-size:12px}body.auth-locked>header,body.auth-locked>nav,body.auth-locked>main,body.auth-locked>footer{display:none!important}#parentPortal{display:none;max-width:900px;margin:28px auto;padding:0 18px}body.parent-mode>header,body.parent-mode>nav,body.parent-mode>main,body.parent-mode>footer{display:none!important}body.parent-mode #parentPortal{display:block}.auth-link{background:none;border:0;color:#1769aa;text-decoration:underline;cursor:pointer;padding:10px 0;font:inherit}.auth-panel{margin-top:14px;padding-top:12px;border-top:1px solid #e4eaf1}
 </style></head><body class="auth-locked">
 <div id="authGate"><div class="auth-card"><h2>BOOBOO'S NEST CONNECT</h2><p class="muted">School administrator or parent/guardian sign-in</p><form id="authLoginForm"><label>Email address</label><input id="authEmail" type="email" autocomplete="username" required><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" required><button class="btn" type="submit" style="width:100%">Sign in</button></form><button type="button" class="auth-link" id="forgotPasswordButton">Forgot password?</button><section id="resetPasswordPanel" class="auth-panel" style="display:none"><h3>Reset your password</h3><p class="muted">Enter and confirm your new password.</p><form id="resetPasswordForm"><label>New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required><label>Confirm new password</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required><button class="btn" type="submit" style="width:100%">Save new password</button></form><button type="button" class="auth-link" id="backToLoginButton">Back to sign in</button></section><div id="authStatus" class="auth-status">Use the account issued to you by the school. Parents can view only their linked children.</div></div></div>
-<section id="parentPortal" aria-live="polite"><div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Parent / Guardian Portal</h2><p class="muted">Secure, read-only view of children linked to your approved parent account.</p></div><button class="btn secondary" id="parentLogout" type="button">Log out</button></div><div id="parentPortalStatus" class="notice">Loading your linked child records…</div><div id="parentPortalContent"></div></div></section>
+<section id="parentPortal" aria-live="polite"><div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Parent / Guardian Portal</h2><p class="muted">Secure view of children linked to your approved parent account, with safe-arrival confirmation.</p></div><button class="btn secondary" id="parentLogout" type="button">Log out</button></div><div id="parentPortalStatus" class="notice">Loading your linked child records…</div><div id="parentPortalContent"></div></div></section>
 <div id="authBanner"></div>
 <header><div><h1>BOOBOO'S NEST CONNECT</h1><p>Every Arrival. Every Journey. Every Child. Connected.</p></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="tag">Unified School Management Prototype</div><button class="btn" id="logoutButton" type="button" style="background:#fff;color:var(--navy);border:1px solid #ffffff88">Log out</button></div></header>
 <nav>
@@ -88,7 +88,7 @@
 <script>
 const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString(), clock=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), localISODate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 // One shared database object for all four modules in this unified browser prototype.
-let db=JSON.parse(localStorage.getItem('booboos_nest_connect_db')||'{"students":[],"parents":[],"attendance":[],"notifications":[]}');
+let db={students:[],parents:[],attendance:[],notifications:[]};
 db.vehicles=db.vehicles||[];db.trips=db.trips||[];db.feeInvoices=db.feeInvoices||[];db.feePayments=db.feePayments||[];db.staff=db.staff||[];db.academicClasses=db.academicClasses||[];db.academicSubjects=db.academicSubjects||[];db.academicAssessments=db.academicAssessments||[];db.academicResults=db.academicResults||[];
 let camStream=null,detector=null,scanActive=false;
 let studentCloud={enabled:false,client:null,schoolId:null,userId:null,ready:false};
@@ -467,7 +467,7 @@ $('academicSubjectForm').onsubmit=async e=>{e.preventDefault();if(!academicCloud
 $('academicAssessmentForm').onsubmit=async e=>{e.preventDefault();if(!academicCloud.ready)return;const b=e.target.querySelector('button');b.disabled=true;try{const payload={school_id:academicCloud.schoolId,class_id:$('acAssessClass').value,subject_id:$('acAssessSubject').value,assessment_name:$('acAssessName').value.trim(),academic_period:$('acAssessPeriod').value.trim(),max_score:Number($('acAssessMax').value),assessment_date:$('acAssessDate').value||null,created_by:academicCloud.userId};const {data,error}=await academicCloud.client.from('academic_assessments').insert(payload).select('id,class_id,subject_id,assessment_name,academic_period,max_score,assessment_date').single();if(error)throw error;db.academicAssessments.unshift(data);e.target.reset();$('acAssessMax').value=100;$('acAssessMessage').textContent='Assessment created in Supabase.';renderAcademic();}catch(err){$('acAssessMessage').textContent='Could not create assessment: '+err.message;}finally{b.disabled=false;}};
 $('academicResultForm').onsubmit=async e=>{e.preventDefault();if(!academicCloud.ready)return;const b=e.target.querySelector('button'),a=db.academicAssessments.find(x=>x.id===$('acResultAssessment').value),score=Number($('acResultScore').value),student=db.students.find(x=>x.cloudId===$('acResultStudent').value),klass=db.academicClasses.find(x=>x.id===a?.class_id);if(!a||score<0||score>Number(a.max_score)){$('acResultMessage').textContent='Select an assessment and enter a score from 0 to '+(a?.max_score??'the maximum score')+'.';return;}if(!student||student.className!==klass?.class_name){$('acResultMessage').textContent='The selected student is not currently assigned to '+(klass?.class_name||'this class')+'. Please check the student register first.';return;}b.disabled=true;try{const payload={school_id:academicCloud.schoolId,assessment_id:a.id,student_id:$('acResultStudent').value,score,teacher_comment:$('acResultComment').value.trim()||null,recorded_by:academicCloud.userId};const {data,error}=await academicCloud.client.from('academic_results').insert(payload).select('id,assessment_id,student_id,score,teacher_comment').single();if(error)throw error;db.academicResults.push(data);e.target.reset();$('acResultMessage').textContent='Student result saved to Supabase.';renderAcademic();}catch(err){$('acResultMessage').textContent='Could not save result: '+err.message;}finally{b.disabled=false;}};
 
-function save(){localStorage.setItem('booboos_nest_connect_db',JSON.stringify(db));render()}
+function save(){render()}
 function uid(prefix){return prefix+'-'+Math.floor(1000000+Math.random()*8999999)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function notify(parent,student,title,message){if(!parent)return;db.notifications.unshift({parentId:parent.id,studentId:student.id,title,message,date:today(),time:clock()})}
@@ -803,7 +803,7 @@ render();
         .select('id, full_name, class_name, student_code').in('id', ids).eq('school_id', profile.school_id);
       if (childError) throw childError;
       const { data: attendance, error: attendanceError } = await client.from('attendance')
-        .select('student_id, attendance_date, arrival_at, departure_at, safe_arrival_confirmed_at')
+        .select('id, student_id, attendance_date, arrival_at, departure_at, safe_arrival_confirmed_at')
         .in('student_id', ids).eq('school_id', profile.school_id).order('attendance_date', {ascending:false}).limit(50);
       if (attendanceError) throw attendanceError;
       statusEl.className = 'success';
@@ -815,7 +815,38 @@ render();
         const h = document.createElement('h3'); h.textContent = 'Attendance history'; section.append(heading, details, h);
         const rows = (attendance || []).filter(a => a.student_id === child.id);
         if (!rows.length) { const empty = document.createElement('p'); empty.className='muted'; empty.textContent='No attendance records yet.'; section.append(empty); }
-        rows.forEach(a => { const row=document.createElement('div'); row.className='log'; const date=a.attendance_date || 'Date unavailable'; const arrival=a.arrival_at ? new Date(a.arrival_at).toLocaleTimeString() : '—'; const departure=a.departure_at ? new Date(a.departure_at).toLocaleTimeString() : '—'; const home=a.safe_arrival_confirmed_at ? 'Safe arrival confirmed' : (a.departure_at ? 'Confirmation pending' : 'At school / no departure recorded'); row.textContent=date+' · Arrival '+arrival+' · Departure '+departure+' · '+home; section.append(row); });
+        rows.forEach(a => {
+          const row = document.createElement('div'); row.className = 'log';
+          const summary = document.createElement('div');
+          const renderSummary = () => {
+            const date = a.attendance_date || 'Date unavailable';
+            const arrival = a.arrival_at ? new Date(a.arrival_at).toLocaleTimeString() : '—';
+            const departure = a.departure_at ? new Date(a.departure_at).toLocaleTimeString() : '—';
+            const home = a.safe_arrival_confirmed_at ? 'Safe arrival confirmed' : (a.departure_at ? 'Confirmation pending' : 'At school / no departure recorded');
+            summary.textContent = date + ' · Arrival ' + arrival + ' · Departure ' + departure + ' · ' + home;
+          };
+          renderSummary(); row.append(summary);
+          if (a.departure_at && !a.safe_arrival_confirmed_at) {
+            const confirmButton = document.createElement('button');
+            confirmButton.type = 'button'; confirmButton.className = 'btn';
+            confirmButton.style.marginTop = '8px'; confirmButton.textContent = 'Confirm safe arrival';
+            confirmButton.addEventListener('click', async () => {
+              confirmButton.disabled = true; confirmButton.textContent = 'Confirming…';
+              try {
+                const { data, error } = await client.rpc('confirm_parent_safe_arrival', { p_attendance_id: a.id });
+                if (error) throw error;
+                a.safe_arrival_confirmed_at = data || new Date().toISOString();
+                renderSummary(); confirmButton.remove();
+              } catch (err) {
+                confirmButton.disabled = false; confirmButton.textContent = 'Try confirmation again';
+                statusEl.className = 'notice danger';
+                statusEl.textContent = 'Safe-arrival confirmation was not saved: ' + (err.message || String(err));
+              }
+            });
+            row.append(confirmButton);
+          }
+          section.append(row);
+        });
         content.append(section);
       });
       if (!(children || []).length) throw new Error('No linked child records were returned. Please contact the school office.');
@@ -881,6 +912,7 @@ render();
   client.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') { gate.style.display='flex'; showResetPanel('Your recovery link is verified. Choose a new password below.'); }
     if (!session) {
+      db = {students:[],parents:[],attendance:[],notifications:[],vehicles:[],trips:[],feeInvoices:[],feePayments:[],staff:[],academicClasses:[],academicSubjects:[],academicAssessments:[],academicResults:[]};
       gate.style.display='flex'; document.body.classList.remove('parent-mode'); document.body.classList.add('auth-locked');
       banner.style.display='none'; parentPortal.style.display='none'; document.getElementById('parentPortalContent').textContent='';
       document.getElementById('parentPortalStatus').textContent='Signed out.';
